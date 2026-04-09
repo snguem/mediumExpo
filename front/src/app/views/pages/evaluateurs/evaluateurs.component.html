@@ -1,0 +1,84 @@
+<div class="list-page">
+  <!-- Page Header -->
+  <div class="page-top">
+    <div class="page-top__left">
+      <h1 class="page-title">Évaluateurs</h1>
+      <span class="page-count" *ngIf="!isLoading">{{ filteredEvaluateurs.length }}</span>
+    </div>
+    <div class="page-top__actions" *ngIf="canInvite">
+      <button class="btn-invite btn-invite--purple" (click)="openInvitationModal()">
+        <i class="bx bx-user-plus"></i>
+        Inviter des évaluateurs
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters Bar -->
+  <div class="filters-bar">
+    <div class="filter-tabs">
+      <button class="filter-tab" [class.active]="activeFilter === 'active'" (click)="setActiveFilter('active')">Actifs</button>
+      <button class="filter-tab" [class.active]="activeFilter === 'inactive'" (click)="setActiveFilter('inactive')">Inactifs</button>
+      <button class="filter-tab" [class.active]="activeFilter === 'all'" (click)="setActiveFilter('all')">Tous</button>
+    </div>
+    <div class="search-box">
+      <i class="bx bx-search"></i>
+      <input
+        type="text"
+        placeholder="Rechercher..."
+        [(ngModel)]="searchQuery"
+        (input)="onSearchInput()"
+        class="search-input"
+      />
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="isLoading">
+    <i class="bx bx-loader-alt bx-spin"></i>
+    <span>Chargement...</span>
+  </div>
+
+  <!-- Table -->
+  <div class="table-container" *ngIf="!isLoading">
+    <div class="table-header table-row">
+      <span class="table-cell wide">Nom</span>
+      <span class="table-cell">Email / Username</span>
+      <span class="table-cell narrow">Classes</span>
+      <span class="table-cell narrow">Statut</span>
+    </div>
+
+    <div class="table-row" *ngFor="let profil of filteredEvaluateurs">
+      <span class="table-cell wide">
+        <div class="user-cell">
+          <div class="user-avatar-sm">{{ getInitials(profil) }}</div>
+          <span class="user-name">{{ profil.user?.name || profil.user?.username || '—' }}</span>
+        </div>
+      </span>
+      <span class="table-cell text-muted">{{ profil.user?.email || profil.user?.username || '—' }}</span>
+      <span class="table-cell narrow text-center">{{ profil.evaluateurClasses?.length || 0 }}</span>
+      <span class="table-cell narrow">
+        <span class="status-badge" [class]="profil.active ? 'status-badge--active' : 'status-badge--archived'">
+          {{ profil.active ? 'Actif' : 'Inactif' }}
+        </span>
+      </span>
+    </div>
+
+    <div class="table-empty" *ngIf="filteredEvaluateurs.length === 0">
+      <i class="bx bx-user-check"></i>
+      <p>Aucun évaluateur trouvé</p>
+    </div>
+  </div>
+</div>
+
+<!-- Invitation Modal -->
+<div class="modal-overlay" *ngIf="showInvitationModal" (click)="closeInvitationModal()">
+  <div class="modal modal--wide" (click)="$event.stopPropagation()">
+    <app-invitation-form
+      [orgId]="orgId"
+      [role]="invitationRole"
+      [classeProfilId]="classeProfilId"
+      (onSuccess)="onInvitationSuccess()"
+      (onCancel)="closeInvitationModal()"
+    ></app-invitation-form>
+  </div>
+</div>

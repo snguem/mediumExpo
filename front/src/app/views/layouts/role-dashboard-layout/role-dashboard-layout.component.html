@@ -1,0 +1,147 @@
+<!-- HEADER -->
+<header class="dashboard-header">
+  <div class="dashboard-header__container">
+    <!-- Left Section: Org Name & Role Badge -->
+    <div class="dashboard-header__left">
+      <div class="dashboard-org-info">
+        <h2 class="dashboard-org-name">{{ currentOrganisation?.name }}</h2>
+        <span class="role-badge" *ngIf="currentRole" [style.backgroundColor]="getRoleBadgeInfo().bgColor">
+          <i [class]="getRoleIcon()"></i>
+          {{ getRoleBadgeInfo().label }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Center: Empty -->
+    <div class="dashboard-header__center"></div>
+
+    <!-- Right Section: Org Dropdown & User Menu -->
+    <div class="dashboard-header__right">
+      <!-- Organization Dropdown -->
+      <div class="org-dropdown-wrapper">
+        <button class="org-dropdown-btn" (click)="toggleOrgDropdown()" title="Changer d'organisation">
+          <i class="bx bx-list-check"></i>
+        </button>
+
+        <div class="org-dropdown-menu" *ngIf="showOrgDropdown">
+          <!-- Search -->
+          <div class="org-dropdown-search">
+            <input
+              type="text"
+              class="org-dropdown-input"
+              placeholder="Rechercher une organisation..."
+              [(ngModel)]="searchOrgQuery"
+              (input)="searchOrganisations(searchOrgQuery)"
+            />
+          </div>
+
+          <!-- Organizations List -->
+          <div class="org-dropdown-list">
+            <button
+              class="org-dropdown-item"
+              *ngFor="let org of filteredOrganisations"
+              (click)="switchOrganisation(org)"
+              [class.active]="org.id === currentOrganisation?.id"
+            >
+              <span class="org-item-name">{{ org.name }}</span>
+              <i class="bx bx-check" *ngIf="org.id === currentOrganisation?.id"></i>
+            </button>
+          </div>
+
+          <!-- All Organizations Button -->
+          <button class="org-dropdown-all" (click)="goToAllOrganisations()">
+            <i class="bx bx-list-ul"></i>
+            Toutes les organisations
+          </button>
+        </div>
+      </div>
+
+      <!-- Notification Bell -->
+      <div class="notif-wrapper">
+        <button class="notif-btn" (click)="toggleNotifications()" [class.has-notif]="invitations.length > 0" title="Invitations">
+          <i class="bx bx-bell"></i>
+          <span class="notif-badge" *ngIf="invitations.length > 0">{{ invitations.length > 9 ? '9+' : invitations.length }}</span>
+        </button>
+
+        <div class="notif-overlay" *ngIf="showNotifications">
+          <div class="notif-overlay-header">
+            <h3>Invitations</h3>
+            <button class="notif-close" (click)="closeNotifications()"><i class="bx bx-x"></i></button>
+          </div>
+          <div class="notif-overlay-body">
+            <div class="notif-item" *ngFor="let inv of invitations">
+              <div class="notif-item-info">
+                <span class="notif-item-name">{{ inv.name || 'Invitation' }}</span>
+                <span class="notif-item-role">{{ inv.role }}</span>
+              </div>
+              <div class="notif-item-actions">
+                <button class="notif-accept" (click)="acceptInvitation(inv)"><i class="bx bx-check"></i></button>
+                <button class="notif-decline" (click)="declineInvitation(inv)"><i class="bx bx-x"></i></button>
+              </div>
+            </div>
+            <div class="notif-empty" *ngIf="invitations.length === 0">
+              <i class="bx bx-bell-off"></i>
+              <span>Aucune invitation</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- User Menu -->
+      <div class="dashboard-user-menu">
+        <button class="dashboard-user-btn" (click)="toggleUserMenu()">
+          <span class="user-avatar">{{ getCurrentUserName()[0].toUpperCase() }}</span>
+        </button>
+
+        <!-- User Dropdown (from MainComponent) -->
+        <div class="user-dropdown" *ngIf="showUserMenu">
+          <div class="user-dropdown-header">
+            <div class="user-dropdown-avatar">
+              {{ getCurrentUserName()[0].toUpperCase() }}
+            </div>
+            <div class="user-dropdown-info">
+              <strong>{{ getCurrentUserName() }}</strong>
+              <small>{{ authService.currentUserValue?.username || authService.currentUserValue?.email }}</small>
+            </div>
+          </div>
+          <div class="user-dropdown-divider"></div>
+          <button class="user-dropdown-item" (click)="logout()">
+            <i class="bx bx-log-out"></i>
+            Déconnexion
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN LAYOUT -->
+<div class="dashboard-main">
+  <!-- SIDEBAR -->
+  <aside class="dashboard-sidebar" [class.open]="sidebarOpen">
+    <nav class="sidebar-nav">
+      <a
+        *ngFor="let item of sidebarMenuItems"
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="sidebar-item"
+      >
+        <i [class]="item.icon"></i>
+        <span class="sidebar-label">{{ item.label }}</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- CONTENT -->
+  <main class="dashboard-content">
+    <div class="dashboard-content-wrapper">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>
+
+<!-- Mobile Toggle Button -->
+<button class="sidebar-toggle-mobile" (click)="toggleSidebar()" [class.hidden]="sidebarOpen">
+  <i class="bx bx-menu"></i>
+</button>

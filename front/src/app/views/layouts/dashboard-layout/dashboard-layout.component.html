@@ -1,0 +1,13 @@
+<div class="dashboard-layout">
+  <app-header (toggleSidebar)="toggleSidebar()"></app-header>
+
+  <div class="dashboard-content">
+    <app-sidebar [open]="sidebarOpen"></app-sidebar>
+
+    <main class="main-content">
+      <div class="content-wrapper">
+        <router-outlet></router-outlet>
+      </div>
+    </main>
+  </div>
+</div>

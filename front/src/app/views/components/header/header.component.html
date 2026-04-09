@@ -1,0 +1,34 @@
+<header class="header">
+  <div class="header-container">
+    <div class="header-left">
+      <button class="toggle-sidebar-btn" (click)="onToggleSidebar()">
+        <i class="bx bx-menu"></i>
+      </button>
+      <a class="header-logo" routerLink="/dashboard">
+        <span class="logo-icon">M</span>
+        <span class="logo-text">mediumExpo</span>
+      </a>
+    </div>
+
+    <div class="header-right">
+      <div class="user-menu-container">
+        <button class="user-btn" (click)="toggleUserMenu()">
+          <div class="user-avatar">{{ currentUser?.access?.[0]?.[0]?.toUpperCase() || 'U' }}</div>
+          <i class="bx bx-chevron-down"></i>
+        </button>
+
+        <div class="user-menu" *ngIf="showUserMenu">
+          <div class="user-menu-header">
+            <small>Connecté en tant que</small>
+            <strong>{{ currentUser?.name || 'Utilisateur' }}</strong>
+          </div>
+          <div class="user-menu-divider"></div>
+          <button class="user-menu-item" (click)="logout()">
+            <i class="bx bx-log-out"></i>
+            Déconnexion
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

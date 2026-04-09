@@ -1,0 +1,189 @@
+.auth-layout {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+// ── Left branding panel ─────────────────────────
+.auth-brand-panel {
+  display: none;
+  position: relative;
+  width: 48%;
+  max-width: 640px;
+  background: linear-gradient(160deg, var(--primary) 0%, var(--primary-dark) 100%);
+  padding: 48px;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(255,255,255,0.15) 0%, transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(255,255,255,0.1) 0%, transparent 38%);
+    pointer-events: none;
+  }
+
+  @media (min-width: 960px) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.brand-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  max-width: 420px;
+  color: var(--text-white);
+}
+
+.brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+
+  .logo-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(8px);
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 900;
+    color: white;
+  }
+
+  .logo-text {
+    font-size: 20px;
+    font-weight: 800;
+    color: white;
+    letter-spacing: -0.5px;
+  }
+}
+
+.brand-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  h1 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.5px;
+    color: white;
+  }
+
+  p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.65;
+    color: rgba(255,255,255,0.8);
+  }
+}
+
+.brand-features {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  .feature-icon-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 10px;
+    flex-shrink: 0;
+
+    i {
+      font-size: 20px;
+      color: white;
+    }
+  }
+
+  span {
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.9);
+    line-height: 1.4;
+  }
+}
+
+.brand-footer {
+  p {
+    margin: 0;
+    font-size: 13px;
+    color: rgba(255,255,255,0.45);
+  }
+}
+
+// ── Right form panel ──────────────────────────────
+.auth-form-panel {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  min-height: 100vh;
+  overflow-y: auto;
+  background: var(--white);
+}
+
+.form-panel-wrapper {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.2s;
+
+  i { font-size: 18px; }
+
+  &:hover {
+    color: var(--primary);
+  }
+}
+
+.form-card {
+  width: 100%;
+}
+
+// ── Responsive ────────────────────────────────────
+@media (max-width: 959px) {
+  .auth-form-panel {
+    padding: 32px 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .form-panel-wrapper {
+    max-width: 100%;
+  }
+}

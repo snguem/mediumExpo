@@ -1,0 +1,150 @@
+########## PLATFORME DE CENTRALISATION ET GESTION DE DEVOIR DE ISM DAKAR
+
+
+mediumExpo est une plateforme centralise pour ISM qui permet de centraliser les retours d'evaluation, les devoirs, et permet une communication centraliser entre les professeurs et les attaches de classe. 
+
+
+## Administrateur
+
+- Il peut gerer les attaches de classe, ajouter, modifier et suspendre
+- Il peut gerer les classes et assignes des classes a un attache
+- Il peut gerer les professeurs
+
+## Attache de classe
+
+- Il ajout des étudiants a une classe
+- Il peut envoyer un lien d'inscription pour que les étudiants puissent s'inscrire a travers le lien a une classe specifique
+- Il peut créer un devoir et des groupes et choisir les classes concernees
+- Il peut consulter la liste des devoirs qu'il gere
+- Pour chaque devoir ou groupe, il peut inviter les étudiants a partir de leurs mails ism.edu.sn qui eux a leur tour peuvent inviter d'autres étudiants
+- Il peut consulter les restitutions d'un devoir, les avis et notes du prof
+- Il peut voir le releve de note avec les noms, classes, groupes, et note d'un devoir
+
+
+## Professeur
+
+- Il consulte les devoirs qui lui sont assignes
+- Il peut consulter les groupes d'un devoir et les étudiants d'un groupe
+- Il peut consulter les restitutions des groupes ou etudiants d'un devoir, ca dependra du type de devoir: Groupe ou individuel
+- Il peut assigner une note a un groupe et a chaque etudiant pour un devoir, la note du groupe est attribue a tous les étudiants par defaut
+- Il peut cloturer un devoir et donc bloquer la possibilite d'ajouter d'autres étudiants et de televerser des restitutions
+- Il peut créer un devoir et des groupes et choisir les classes concernees
+- Pour chaque devoir ou groupe, il peut inviter des étudiants a partir de leurs mails ism.edu.sn qui eux peuvent inviter d'autres étudiants
+
+
+## Etudiant
+
+- Il consulte ses devoirs
+- Il consulte la liste des groupes et membres d'un devoir
+- Il ne peut pas voir les notes d'autres groupes et autres étudiants
+- Il peut integrer une classe, un devoir ou un groupe a partir d'un lien d'invitation
+- Il peut televerser des fichiers et liens et description dans un devoir
+- Il peut modifier la restitution tant que le devoir n'a pas été clos
+
+
+=======================================================================
+
+NB : 
+- un devoir comporte un createur et un professeur, si c'est le prof qui cree le devoir alors ce sera lui le createur et le professeur du devoir
+- si c'est l'attache qui cree le devoir, alors il pourra choisir le prof
+et il sera le createur et le prof sera le prof
+
+=======================================================================
+
+
+###################  MODELES DE DONNEES
+
+class Organisation {
+    Long id;
+    String nom;
+    String slug;
+    DateTime dateCreation;
+}
+
+class Utilisateur {
+    Long id;
+    String email;
+    String motDePasse;
+    String nomComplet;
+}
+
+class Profil {
+    Long id;
+    Long userId; // FK vers Utilisateur
+    Long orgId;  // FK vers Organisation
+    EnumRole role; // [ADMIN, GESTIONNAIRE, EVALUATEUR, PARTICIPANT]
+    EnumStatut statut; // [ACTIF, INVITE, SUSPENDU]
+}
+
+class Classe {
+    Long id;
+    Long orgId; // FK vers Organisation
+    String nom;
+}
+
+class MembreClasse {
+    Long id;
+    Long classeId; // FK vers Classe
+    Long profilId; // FK vers Profil
+}
+
+class Devoir {
+    Long id;
+    Long classeId; // FK vers Classe
+    String titre;
+    String description;
+    EnumTypeDevoir type; // [INDIVIDUEL, GROUPE]
+    DateTime dateLimite;
+    Long creeParProfilId; // FK vers Profil (Admin ou Gestionnaire)
+}
+
+class DevoirEvaluateur {
+    Long id;
+    Long devoirId; // FK vers Devoir
+    Long profilId; // FK vers Profil (Evaluateur)
+}
+
+class GroupeDevoir {
+    Long id;
+    Long devoirId; // FK vers Devoir
+    String nom;
+    Double noteGroupe; // La note globale du rendu
+    EnumStatutGroupe statut; // [ACTIF, FERME]
+}
+
+
+
+class MembreGroupe {
+    Long id;
+    Long groupeId; // FK vers GroupeDevoir
+    Long profilId; // FK vers Profil (Participant)
+    Double noteIndividuelle; // La note finale de l'étudiant
+    String commentaire;
+}
+
+class Restitution {
+    Long id;
+    Long groupeId; // FK vers GroupeDevoir
+    DateTime dateDepot;
+}
+
+class Ressource {
+    Long id;
+    EnumTypeRessource type; // [FICHIER, LIEN]
+    String url;
+    Long devoirId; // Nullable (si c'est un énoncé)
+    Long restitutionId; // Nullable (si c'est un rendu étudiant)
+}
+
+class Invitation {
+    Long id;
+    String email;
+    String jeton; // Token unique pour le lien
+    EnumRole roleCible;
+    Long orgId;
+    Long classeId; // Optionnel
+    Long groupeId; // Optionnel
+    DateTime expireAu;
+    EnumStatutInvitation statut; // [EN_ATTENTE, ACCEPTEE, EXPIREE]
+}
+

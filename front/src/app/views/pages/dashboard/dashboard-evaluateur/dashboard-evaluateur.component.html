@@ -1,0 +1,107 @@
+<div class="dashboard-page" *ngIf="!isLoading; else loading">
+  <!-- Greeting -->
+  <div class="page-greeting">
+    <h1 class="greeting-title">Bonjour, {{ userName }}</h1>
+    <p class="greeting-subtitle">Évaluateur</p>
+  </div>
+
+  <!-- Closure Alerts -->
+  <div class="alert-banner alert-banner--warning" *ngIf="closingDeadlines.length > 0">
+    <i class="bx bx-time"></i>
+    <span>{{ closingDeadlines.length }} devoir(s) se clos dans les 7 prochains jours</span>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon kpi-icon--orange">
+        <i class="bx bx-task"></i>
+      </div>
+      <div class="kpi-body">
+        <span class="kpi-value">{{ devoirsEnCoursCount }}</span>
+        <span class="kpi-label">Devoirs en cours</span>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon kpi-icon--teal">
+        <i class="bx bx-check-circle"></i>
+      </div>
+      <div class="kpi-body">
+        <span class="kpi-value">{{ devoirsTerminesCount }}</span>
+        <span class="kpi-label">Devoirs terminés</span>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon kpi-icon--blue">
+        <i class="bx bx-book"></i>
+      </div>
+      <div class="kpi-body">
+        <span class="kpi-value">{{ classesCount }}</span>
+        <span class="kpi-label">Classes assignées</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions rapides -->
+  <div class="quick-actions">
+    <button class="btn-primary" (click)="navigateToNewDevoir()">
+      <i class="bx bx-plus"></i>
+      Nouveau devoir
+    </button>
+    <button class="btn-secondary" (click)="navigateToDevoirs()">
+      <i class="bx bx-task"></i>
+      Mes devoirs
+    </button>
+  </div>
+
+  <!-- Closing deadlines -->
+  <div class="section" *ngIf="closingDeadlines.length > 0">
+    <div class="section-header">
+      <h2 class="section-title">Clôtures prochaines</h2>
+    </div>
+    <div class="deadline-list">
+      <div class="deadline-item" *ngFor="let devoir of closingDeadlines">
+        <div class="deadline-info">
+          <span class="deadline-name">{{ devoir.name }}</span>
+          <span class="deadline-date">{{ devoir.dateFin | date:'dd/MM/yyyy' }}</span>
+        </div>
+        <span class="deadline-badge" [class]="daysUntil(devoir.dateFin!) <= 1 ? 'deadline-badge--urgent' : 'deadline-badge--soon'">
+          {{ daysUntil(devoir.dateFin!) === 0 ? 'Aujourd\'hui' : daysUntil(devoir.dateFin!) + 'j' }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Devoirs list -->
+  <div class="section" *ngIf="devoirsEnCours.length > 0">
+    <div class="section-header">
+      <h2 class="section-title">Mes devoirs en cours</h2>
+      <button class="btn-link" (click)="navigateToDevoirs()">Voir tous <i class="bx bx-arrow-right"></i></button>
+    </div>
+    <div class="table-container">
+      <div class="table-header table-row">
+        <span class="table-cell wide">Titre</span>
+        <span class="table-cell">Type</span>
+        <span class="table-cell">Clôture</span>
+      </div>
+      <div class="table-row" *ngFor="let devoir of devoirsEnCours">
+        <span class="table-cell wide">{{ devoir.name }}</span>
+        <span class="table-cell">
+          <span class="badge" [class]="devoir.type === 'groupe' ? 'badge--blue' : 'badge--gray'">
+            {{ devoir.type === 'groupe' ? 'Groupe' : 'Individuel' }}
+          </span>
+        </span>
+        <span class="table-cell">{{ devoir.dateFin ? (devoir.dateFin | date:'dd/MM/yyyy') : '—' }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #loading>
+  <div class="loading-state">
+    <i class="bx bx-loader-alt bx-spin"></i>
+    <span>Chargement...</span>
+  </div>
+</ng-template>

@@ -1,0 +1,146 @@
+/* Global styles & Design System */
+
+@use 'ngx-toastr/toastr';
+
+html,
+body {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+:root {
+    // ── Core palette ────────────────────────────────
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-light: #3b82f6;
+    --primary-soft: #eff6ff;
+    --primary-softer: #dbeafe;
+    --primary-alpha: rgba(37, 99, 235, 0.12);
+
+    // ── Surfaces & backgrounds ──────────────────────
+    --white: #ffffff;
+    --bg: #f8fafc;
+    --bg-alt: #f1f5f9;
+    --surface: #ffffff;
+
+    // ── Text ────────────────────────────────────────
+    --text: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
+    --text-white: #ffffff;
+
+    // ── Borders ─────────────────────────────────────
+    --border: #e2e8f0;
+    --border-light: #f1f5f9;
+
+    // ── Status colors ───────────────────────────────
+    --green: #22c55e;
+    --green-soft: #f0fdf4;
+    --red: #ef4444;
+    --red-soft: #fef2f2;
+    --yellow: #eab308;
+    --yellow-soft: #fefce8;
+    --orange: #f59e0b;
+    --orange-soft: #fffbeb;
+    --purple: #8b5cf6;
+    --purple-soft: #faf5ff;
+
+    // ── Radius ──────────────────────────────────────
+    --radius-xs: 6px;
+    --radius-sm: 8px;
+    --radius: 12px;
+    --radius-md: 16px;
+    --radius-lg: 20px;
+    --radius-full: 9999px;
+
+    // ── Shadows ─────────────────────────────────────
+    --shadow-xs: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.06), 0 2px 4px rgba(0,0,0,0.04);
+    --shadow-lg: 0 12px 40px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
+    --shadow-xl: 0 20px 60px rgba(0,0,0,0.1), 0 8px 20px rgba(0,0,0,0.04);
+
+    // ── Typography scale ────────────────────────────
+    --text-xs: 12px;
+    --text-sm: 14px;
+    --text-base: 16px;
+    --text-lg: 18px;
+    --text-xl: 20px;
+    --text-2xl: 24px;
+    --text-3xl: 30px;
+    --text-4xl: 36px;
+    --text-5xl: 48px;
+
+    // ── Layout ──────────────────────────────────────
+    --container: 1200px;
+    --sidebar-width: 260px;
+    --header-height: 64px;
+
+    // ── Legacy aliases (backward compat) ────────────
+    --primary-color: var(--primary);
+    --fond-primary: var(--bg);
+    --fond-secondary: var(--white);
+    --text-color: var(--text);
+    --text-white-color: var(--text-white);
+    --text-label-color: var(--text-secondary);
+    --border-color: var(--border);
+    --border-1: 1px var(--border) solid;
+    --border-2: 2px var(--border) solid;
+    --overflow: var(--primary-alpha);
+    --accent: var(--bg-alt);
+    --rouge: var(--red);
+    --bleu: var(--primary);
+    --radius-1: var(--radius-xs);
+    --radius-2: var(--radius);
+    --radius-3: var(--radius-md);
+    --radius-4: var(--radius-lg);
+    --text-big: 42px;
+    --text-1: 32px;
+    --text-2: 28px;
+    --text-3: 26px;
+    --text-4: 24px;
+    --text-5: 22px;
+    --text-6: 20px;
+    --text-7: 18px;
+    --text-8: 16px;
+    --text-9: 14px;
+    --text-10: 12px;
+    --text-11: 10px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+.ngx-toastr {
+    box-shadow: none !important;
+    border: none !important;
+}
+
+* .row {
+    position: relative;
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 20px;
+    width: 100%;
+}
+
+* .col {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    align-items: start;
+}
+
+* .inline {
+    white-space: nowrap;
+}

@@ -1,0 +1,101 @@
+<div class="dashboard-page" *ngIf="!isLoading; else loading">
+  <!-- Greeting -->
+  <div class="page-greeting">
+    <h1 class="greeting-title">Bonjour, {{ userName }} <span class="greeting-role">— Administration</span></h1>
+    <p class="greeting-subtitle">Vue d'ensemble de l'organisation</p>
+  </div>
+
+  <!-- Alert: Devoirs en cours -->
+  <div class="alert-banner" *ngIf="devoirsEnCoursCount > 0" (click)="navigateToDevoirs()">
+    <i class="bx bx-error-circle"></i>
+    <span>{{ devoirsEnCoursCount }} devoir(s) en cours actuellement</span>
+    <span class="alert-link">Voir les devoirs <i class="bx bx-chevron-right"></i></span>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon kpi-icon--blue">
+        <i class="bx bx-book"></i>
+      </div>
+      <div class="kpi-body">
+        <span class="kpi-value">{{ classesCount }}</span>
+        <span class="kpi-label">Classes actives</span>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon kpi-icon--purple">
+        <i class="bx bx-user-check"></i>
+      </div>
+      <div class="kpi-body">
+        <span class="kpi-value">{{ evaluateursCount }}</span>
+        <span class="kpi-label">Évaluateurs actifs</span>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon kpi-icon--orange">
+        <i class="bx bx-briefcase"></i>
+      </div>
+      <div class="kpi-body">
+        <span class="kpi-value">{{ gestionnairesCount }}</span>
+        <span class="kpi-label">Gestionnaires actifs</span>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon kpi-icon--green">
+        <i class="bx bx-group"></i>
+      </div>
+      <div class="kpi-body">
+        <span class="kpi-value">{{ etudiantsCount }}</span>
+        <span class="kpi-label">Étudiants actifs</span>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon kpi-icon--teal">
+        <i class="bx bx-check-circle"></i>
+      </div>
+      <div class="kpi-body">
+        <span class="kpi-value">{{ devoirsTerminesCount }}</span>
+        <span class="kpi-label">Devoirs terminés</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Devoirs en cours table -->
+  <div class="section" *ngIf="devoirsEnCours.length > 0">
+    <div class="section-header">
+      <h2 class="section-title">Devoirs en cours</h2>
+      <button class="btn-link" (click)="navigateToDevoirs()">Voir tous <i class="bx bx-arrow-right"></i></button>
+    </div>
+
+    <div class="table-container">
+      <div class="table-header table-row">
+        <span class="table-cell wide">Titre</span>
+        <span class="table-cell">Type</span>
+        <span class="table-cell">Date de clôture</span>
+        <span class="table-cell narrow">Groupes</span>
+      </div>
+      <div class="table-row" *ngFor="let devoir of devoirsEnCours">
+        <span class="table-cell wide">{{ devoir.name }}</span>
+        <span class="table-cell">
+          <span class="badge" [class]="devoir.type === 'groupe' ? 'badge--blue' : 'badge--gray'">
+            {{ devoir.type === 'groupe' ? 'Groupe' : 'Individuel' }}
+          </span>
+        </span>
+        <span class="table-cell">{{ devoir.dateFin ? (devoir.dateFin | date:'dd/MM/yyyy') : '—' }}</span>
+        <span class="table-cell narrow">{{ devoir.groupes?.length || 0 }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #loading>
+  <div class="loading-state">
+    <i class="bx bx-loader-alt bx-spin"></i>
+    <span>Chargement...</span>
+  </div>
+</ng-template>

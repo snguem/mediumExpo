@@ -1,0 +1,613 @@
+<div class="detail-page" *ngIf="!isLoading && devoir">
+  <!-- Header -->
+  <div class="detail-header">
+    <div class="header-left">
+      <button class="btn-back" (click)="goBack()">
+        <i class="bx bx-arrow-back"></i>
+        Retour
+      </button>
+      <div class="header-info">
+        <h1 class="detail-title">{{ devoir.name }}</h1>
+        <div class="header-meta">
+          <span class="badge" [class]="devoir.type === 'groupe' ? 'badge--blue' : 'badge--gray'">
+            <i class="bx" [class.bx-group]="devoir.type === 'groupe'" [class.bx-user]="devoir.type !== 'groupe'"></i>
+            {{ devoir.type === 'groupe' ? 'Groupe' : 'Individuel' }}
+          </span>
+          <span class="badge" [ngClass]="getStatusClass()">{{ getStatusLabel() }}</span>
+          <span class="meta-item" *ngIf="devoir.code">
+            <i class="bx bx-hash"></i> {{ devoir.code }}
+          </span>
+          <span class="meta-item" *ngIf="devoir.dateFin">
+            <i class="bx bx-calendar"></i> Clôture : {{ devoir.dateFin | date:'dd/MM/yyyy' }}
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <ng-container *ngIf="canManage">
+        <button class="btn-cloturer" *ngIf="!devoir.clos" (click)="cloturerDevoir()">
+          <i class="bx bx-lock-alt"></i> Clôturer
+        </button>
+        <button class="btn-primary" *ngIf="devoir.clos" (click)="rouvrirDevoir()">
+          <i class="bx bx-lock-open-alt"></i> Rouvrir
+        </button>
+      </ng-container>
+      <!-- Student: submit restitution button -->
+      <button class="btn-primary" *ngIf="canSubmitRestitution" (click)="openRestitutionModal()">
+        <i class="bx bx-upload"></i> Soumettre ma restitution
+      </button>
+    </div>
+  </div>
+
+  <!-- Description -->
+  <div class="description-box" *ngIf="devoir.description">
+    <p>{{ devoir.description }}</p>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs-bar">
+    <button class="tab" [class.active]="activeTab === 'etudiants'" (click)="setTab('etudiants')" *ngIf="!isEtudiant">
+      <i class="bx bx-group"></i> Étudiants
+      <span class="tab-count">{{ allStudents.length }}</span>
+    </button>
+    <button class="tab" [class.active]="activeTab === 'classes'" (click)="setTab('classes')" *ngIf="!isEtudiant">
+      <i class="bx bx-building"></i> Classes
+      <span class="tab-count">{{ linkedClasses.length }}</span>
+    </button>
+    <button class="tab" [class.active]="activeTab === 'groupes'" (click)="setTab('groupes')" *ngIf="devoir.type === 'groupe' && !isEtudiant">
+      <i class="bx bx-collection"></i> Groupes
+      <span class="tab-count">{{ groupes.length }}</span>
+    </button>
+    <button class="tab" [class.active]="activeTab === 'mongroupe'" (click)="setTab('mongroupe')" *ngIf="devoir.type === 'groupe' && isEtudiant && myGroupe">
+      <i class="bx bx-group"></i> Mon Groupe
+    </button>
+    <button class="tab" [class.active]="activeTab === 'restitutions'" (click)="setTab('restitutions')">
+      <i class="bx bx-file"></i> Restitutions
+      <span class="tab-count">{{ isEtudiant ? (myRestitution ? 1 : 0) : allRestitutions.length }}</span>
+    </button>
+    <button class="tab" [class.active]="activeTab === 'notes'" (click)="setTab('notes')">
+      <i class="bx bx-bar-chart-alt-2"></i> Relevé de notes
+    </button>
+  </div>
+
+  <!-- ===== TAB: ÉTUDIANTS (flat list, no groups) ===== -->
+  <div class="tab-content" *ngIf="activeTab === 'etudiants' && !isEtudiant">
+    <div class="students-grid" *ngIf="allStudents.length > 0">
+      <div class="student-card" *ngFor="let s of allStudents">
+        <div class="student-avatar">{{ getStudentInitial(s) }}</div>
+        <div class="student-info">
+          <span class="student-name">{{ getStudentName(s) }}</span>
+          <span class="student-sub">{{ s.classeName }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="empty-state" *ngIf="allStudents.length === 0">
+      <i class="bx bx-user"></i>
+      <p>Aucun étudiant</p>
+    </div>
+  </div>
+
+  <!-- ===== TAB: CLASSES ===== -->
+  <div class="tab-content" *ngIf="activeTab === 'classes' && !isEtudiant">
+    <div class="tab-actions" *ngIf="canManage">
+      <button class="btn-primary btn-sm" (click)="openAddClasseModal()">
+        <i class="bx bx-plus"></i> Ajouter une classe
+      </button>
+    </div>
+    <div class="classes-list">
+      <div class="classe-card" *ngFor="let cd of linkedClasses">
+        <div class="classe-card-left">
+          <div class="classe-icon"><i class="bx bx-building"></i></div>
+          <div class="classe-card-info">
+            <span class="classe-card-name">{{ cd.classe?.name }}</span>
+            <span class="classe-card-code">{{ cd.classe?.code }}</span>
+          </div>
+        </div>
+        <div class="classe-card-right">
+          <span class="classe-card-members"><i class="bx bx-user"></i> {{ cd.classe?.membre_classes?.length || 0 }}</span>
+          <button class="btn-danger-sm" *ngIf="canManage" (click)="detachClasse(cd.classe_id, cd.classe?.name || '')">
+            <i class="bx bx-trash"></i> Retirer
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="empty-state" *ngIf="linkedClasses.length === 0">
+      <i class="bx bx-building"></i>
+      <p>Aucune classe liée</p>
+      <button class="btn-primary btn-sm" *ngIf="canManage" (click)="openAddClasseModal()">
+        <i class="bx bx-plus"></i> Ajouter une classe
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== TAB: GROUPES (evaluateur/gestionnaire only) ===== -->
+  <div class="tab-content" *ngIf="activeTab === 'groupes' && devoir.type === 'groupe' && !isEtudiant">
+    <div class="tab-actions" *ngIf="canManage">
+      <button class="btn-primary btn-sm" (click)="openCreateGroupeModal()">
+        <i class="bx bx-plus"></i> Nouveau groupe
+      </button>
+    </div>
+    <div class="section-block" *ngFor="let g of groupes">
+      <div class="section-header">
+        <div class="section-title">
+          <i class="bx bx-collection"></i> {{ g.name }}
+          <span class="code-badge">{{ g.code }}</span>
+        </div>
+        <div class="section-actions">
+          <button class="btn-outline-sm" (click)="openShareModal(g)"><i class="bx bx-share-alt"></i> Partager</button>
+          <button class="btn-outline-sm" (click)="openInviteModal(g)"><i class="bx bx-user-plus"></i> Inviter</button>
+          <button class="btn-danger-icon" *ngIf="canManage" (click)="deleteGroupe(g)"><i class="bx bx-trash"></i></button>
+          <span class="section-count">{{ (g.membre_groupes || []).length }} membre(s)</span>
+        </div>
+      </div>
+      <div class="students-grid" *ngIf="(g.membre_groupes || []).length > 0">
+        <div class="student-card" *ngFor="let mg of g.membre_groupes">
+          <div class="student-avatar">{{ getStudentInitial(mg.profil) }}</div>
+          <div class="student-info">
+            <span class="student-name">{{ getStudentName(mg.profil) }}</span>
+            <span class="student-sub" *ngIf="mg.note">Note: {{ mg.note }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="empty-section" *ngIf="(g.membre_groupes || []).length === 0">
+        <span>Aucun membre — <a class="link-action" (click)="openShareModal(g)">partagez le lien</a> ou <a class="link-action" (click)="openInviteModal(g)">invitez un étudiant</a></span>
+      </div>
+    </div>
+    <div class="empty-state" *ngIf="groupes.length === 0">
+      <i class="bx bx-collection"></i>
+      <p>Aucun groupe créé</p>
+      <button class="btn-primary btn-sm" *ngIf="canManage" (click)="openCreateGroupeModal()">
+        <i class="bx bx-plus"></i> Créer un groupe
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== TAB: MON GROUPE (student only) ===== -->
+  <div class="tab-content" *ngIf="activeTab === 'mongroupe' && isEtudiant && myGroupe">
+    <div class="section-block">
+      <div class="section-header">
+        <div class="section-title">
+          <i class="bx bx-collection"></i> {{ myGroupe.name }}
+          <span class="code-badge">{{ myGroupe.code }}</span>
+        </div>
+        <div class="section-actions">
+          <button class="btn-outline-sm" (click)="openShareModal(myGroupe)"><i class="bx bx-share-alt"></i> Partager</button>
+          <button class="btn-outline-sm" (click)="openInviteModal(myGroupe)"><i class="bx bx-user-plus"></i> Inviter</button>
+          <span class="section-count">{{ myGroupeMembers.length }} membre(s)</span>
+        </div>
+      </div>
+      <div class="students-grid" *ngIf="myGroupeMembers.length > 0">
+        <div class="student-card" *ngFor="let mg of myGroupeMembers">
+          <div class="student-avatar">{{ getStudentInitial(mg.profil) }}</div>
+          <div class="student-info">
+            <span class="student-name">{{ getStudentName(mg.profil) }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="empty-section" *ngIf="myGroupeMembers.length === 0">
+        <span>Aucun autre membre — <a class="link-action" (click)="openInviteModal(myGroupe)">invitez un étudiant</a></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TAB: RESTITUTIONS ===== -->
+  <div class="tab-content" *ngIf="activeTab === 'restitutions'">
+
+    <!-- Student view: only their own restitution -->
+    <ng-container *ngIf="isEtudiant">
+      <div class="section-block" *ngIf="myRestitution">
+        <div class="section-header">
+          <div class="section-title"><i class="bx bx-file"></i> Ma restitution</div>
+          <div class="section-actions">
+            <button class="btn-outline-sm" (click)="openViewerModal(myRestitution)" *ngIf="myRestitution.ressources?.length">
+              <i class="bx bx-show"></i> Voir documents
+            </button>
+            <button class="btn-primary btn-sm" *ngIf="canEditRestitution" (click)="openEditRestitutionModal()">
+              <i class="bx bx-edit"></i> Modifier
+            </button>
+          </div>
+        </div>
+        <div class="restitution-detail-card">
+          <div class="restitution-meta">
+            <span><strong>Type :</strong> {{ myRestitution.type === 'groupe' ? 'Groupe' : 'Solo' }}</span>
+            <span *ngIf="myRestitution.groupeName !== '—'"><strong>Groupe :</strong> {{ myRestitution.groupeName }}</span>
+            <span><strong>Date :</strong> {{ myRestitution.date | date:'dd/MM/yyyy' }}</span>
+            <span *ngIf="myRestitution.note !== null && myRestitution.note !== undefined"><strong>Note :</strong> {{ myRestitution.note }}/20</span>
+          </div>
+          <p class="restitution-desc" *ngIf="myRestitution.description">{{ myRestitution.description }}</p>
+          <div class="restitution-edit-info" *ngIf="!canEditRestitution && myRestitution">
+            <i class="bx bx-info-circle"></i>
+            <span *ngIf="devoir?.clos && (myRestitution.note !== null && myRestitution.note !== undefined)">Le devoir est clôturé et une note est attribuée. L'évaluateur doit réinitialiser la note pour réactiver la modification.</span>
+            <span *ngIf="devoir?.clos && (myRestitution.note === null || myRestitution.note === undefined)">Le devoir est clôturé. La modification est désactivée.</span>
+            <span *ngIf="!devoir?.clos && (myRestitution.note !== null && myRestitution.note !== undefined)">Une note a été attribuée. L'évaluateur doit la réinitialiser pour réactiver la modification.</span>
+          </div>
+          <div class="restitution-files" *ngIf="myRestitution.ressources?.length">
+            <span class="files-label"><i class="bx bx-paperclip"></i> {{ myRestitution.ressources.length }} ressource(s)</span>
+          </div>
+        </div>
+      </div>
+      <div class="empty-state" *ngIf="!myRestitution">
+        <i class="bx bx-file"></i>
+        <p>Vous n'avez pas encore soumis de restitution</p>
+        <button class="btn-primary btn-sm" *ngIf="canSubmitRestitution" (click)="openRestitutionModal()">
+          <i class="bx bx-upload"></i> Soumettre
+        </button>
+      </div>
+    </ng-container>
+
+    <!-- Evaluateur/Admin view: all restitutions -->
+    <ng-container *ngIf="!isEtudiant">
+      <div class="table-container" *ngIf="allRestitutions.length > 0">
+        <div class="table-header table-row">
+          <span class="table-cell">Étudiant</span>
+          <span class="table-cell">Type</span>
+          <span class="table-cell" *ngIf="devoir.type === 'groupe'">Groupe</span>
+          <span class="table-cell wide">Description</span>
+          <span class="table-cell">Date</span>
+          <span class="table-cell narrow">Fichiers</span>
+          <span class="table-cell">Note</span>
+          <span class="table-cell narrow" *ngIf="isEvaluateur">Action</span>
+        </div>
+        <div class="table-row" *ngFor="let r of allRestitutions">
+          <span class="table-cell">{{ r.studentName }}</span>
+          <span class="table-cell"><span class="badge" [class]="r.type === 'groupe' ? 'badge--blue' : 'badge--gray'">{{ r.type }}</span></span>
+          <span class="table-cell" *ngIf="devoir.type === 'groupe'">{{ r.groupeName }}</span>
+          <span class="table-cell wide">{{ r.description || '—' }}</span>
+          <span class="table-cell">{{ r.date ? (r.date | date:'dd/MM/yyyy') : '—' }}</span>
+          <span class="table-cell narrow text-center">
+            <ng-container *ngIf="r.ressources?.length">
+              <button class="btn-icon" (click)="openViewerModal(r)" title="Voir les documents">
+                <i class="bx bx-show"></i> {{ r.ressources.length }}
+              </button>
+            </ng-container>
+            <span *ngIf="!r.ressources?.length">0</span>
+          </span>
+          <span class="table-cell">{{ r.note !== null && r.note !== undefined ? r.note + '/20' : '—' }}</span>
+          <span class="table-cell narrow" *ngIf="isEvaluateur">
+            <button class="btn-outline-sm" (click)="openGradeModal(r)"><i class="bx bx-edit"></i> Noter</button>
+          </span>
+        </div>
+      </div>
+      <div class="empty-state" *ngIf="allRestitutions.length === 0">
+        <i class="bx bx-file"></i>
+        <p>Aucune restitution pour le moment</p>
+      </div>
+    </ng-container>
+  </div>
+
+  <!-- ===== TAB: RELEVÉ DE NOTES ===== -->
+  <div class="tab-content" *ngIf="activeTab === 'notes'">
+
+    <!-- Student view: only own notes -->
+    <ng-container *ngIf="isEtudiant">
+      <div class="table-container" *ngIf="myStudentNotes.length > 0">
+        <div class="table-header table-row">
+          <span class="table-cell">Type</span>
+          <span class="table-cell" *ngIf="devoir.type === 'groupe'">Groupe</span>
+          <span class="table-cell">Date</span>
+          <span class="table-cell">Note</span>
+        </div>
+        <div class="table-row" *ngFor="let r of myStudentNotes">
+          <span class="table-cell"><span class="badge" [class]="r.type === 'groupe' ? 'badge--blue' : 'badge--gray'">{{ r.type }}</span></span>
+          <span class="table-cell" *ngIf="devoir.type === 'groupe'">{{ r.groupeName }}</span>
+          <span class="table-cell">{{ r.date ? (r.date | date:'dd/MM/yyyy') : '—' }}</span>
+          <span class="table-cell"><strong>{{ r.note !== null && r.note !== undefined ? r.note + '/20' : 'Non noté' }}</strong></span>
+        </div>
+      </div>
+      <div class="empty-state" *ngIf="myStudentNotes.length === 0">
+        <i class="bx bx-bar-chart-alt-2"></i>
+        <p>Aucune note disponible</p>
+      </div>
+    </ng-container>
+
+    <!-- Evaluateur/Admin view: full relevé de notes with filters -->
+    <ng-container *ngIf="!isEtudiant">
+      <div class="notes-filters">
+        <div class="filter-group">
+          <label class="filter-label">Type :</label>
+          <select class="filter-select" [(ngModel)]="notesFilterType">
+            <option value="all">Tous</option>
+            <option value="solo">Individuel</option>
+            <option value="groupe">Groupe</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Classe :</label>
+          <select class="filter-select" [(ngModel)]="notesFilterClasse">
+            <option value="">Toutes</option>
+            <option *ngFor="let cn of classeNames" [value]="cn">{{ cn }}</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Recherche :</label>
+          <input type="text" class="filter-input" [(ngModel)]="notesSearchQuery" placeholder="Nom de l'étudiant ou du groupe...">
+        </div>
+      </div>
+
+      <div class="table-container" *ngIf="filteredNotes.length > 0">
+        <div class="table-header table-row">
+          <span class="table-cell">Nom</span>
+          <span class="table-cell">Type</span>
+          <span class="table-cell" *ngIf="devoir.type === 'groupe'">Groupe</span>
+          <span class="table-cell">Date</span>
+          <span class="table-cell">Note</span>
+          <span class="table-cell narrow" *ngIf="isEvaluateur">Action</span>
+        </div>
+        <div class="table-row" *ngFor="let r of filteredNotes">
+          <span class="table-cell">{{ r.studentName }}</span>
+          <span class="table-cell"><span class="badge" [class]="r.type === 'groupe' ? 'badge--blue' : 'badge--gray'">{{ r.type }}</span></span>
+          <span class="table-cell" *ngIf="devoir.type === 'groupe'">{{ r.groupeName }}</span>
+          <span class="table-cell">{{ r.date ? (r.date | date:'dd/MM/yyyy') : '—' }}</span>
+          <span class="table-cell"><strong>{{ r.note !== null && r.note !== undefined ? r.note + '/20' : 'Non noté' }}</strong></span>
+          <span class="table-cell narrow" *ngIf="isEvaluateur">
+            <button class="btn-outline-sm" (click)="openGradeModal(r)"><i class="bx bx-edit"></i> Noter</button>
+          </span>
+        </div>
+      </div>
+      <div class="empty-state" *ngIf="filteredNotes.length === 0">
+        <i class="bx bx-bar-chart-alt-2"></i>
+        <p>Aucune note disponible avec ces filtres</p>
+      </div>
+    </ng-container>
+  </div>
+</div>
+
+<!-- Loading -->
+<div class="loading-state" *ngIf="isLoading">
+  <i class="bx bx-loader-alt bx-spin"></i>
+  <span>Chargement...</span>
+</div>
+
+<!-- Add Classe Modal -->
+<div class="modal-overlay" *ngIf="showAddClasseModal" (click)="closeAddClasseModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title"><i class="bx bx-plus-circle"></i> Ajouter une classe</h2>
+      <button class="modal-close-btn" (click)="closeAddClasseModal()"><i class="bx bx-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="classe-option" *ngFor="let c of availableClasses" (click)="attachClasse(c.id)">
+        <div class="classe-option-info">
+          <span class="classe-option-name">{{ c.name }}</span>
+          <span class="classe-option-code">{{ c.code }}</span>
+        </div>
+        <i class="bx bx-plus"></i>
+      </div>
+      <div class="empty-section" *ngIf="availableClasses.length === 0">
+        <span>Toutes les classes sont déjà liées</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Invite Student Modal -->
+<div class="modal-overlay" *ngIf="showInviteModal" (click)="closeInviteModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title"><i class="bx bx-user-plus"></i> Inviter — {{ inviteGroupeName }}</h2>
+      <button class="modal-close-btn" (click)="closeInviteModal()"><i class="bx bx-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Email de l'étudiant</label>
+        <input type="email" class="form-input" [(ngModel)]="inviteEmail" placeholder="etudiant@email.com" [disabled]="isInviting">
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" (click)="closeInviteModal()" [disabled]="isInviting">Annuler</button>
+        <button class="btn-primary" (click)="sendInvitation()" [disabled]="isInviting || !inviteEmail.trim()">
+          <i class="bx bx-send" *ngIf="!isInviting"></i>
+          <i class="bx bx-loader-alt bx-spin" *ngIf="isInviting"></i>
+          {{ isInviting ? 'Envoi...' : 'Envoyer' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create Groupe Modal -->
+<div class="modal-overlay" *ngIf="showCreateGroupeModal" (click)="closeCreateGroupeModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title"><i class="bx bx-collection"></i> Nouveau groupe</h2>
+      <button class="modal-close-btn" (click)="closeCreateGroupeModal()"><i class="bx bx-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Nom du groupe</label>
+        <input type="text" class="form-input" [(ngModel)]="newGroupeName" placeholder="Ex: Groupe A" [disabled]="isCreatingGroupe" (keyup.enter)="createGroupe()">
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" (click)="closeCreateGroupeModal()" [disabled]="isCreatingGroupe">Annuler</button>
+        <button class="btn-primary" (click)="createGroupe()" [disabled]="isCreatingGroupe || !newGroupeName.trim()">
+          <i class="bx bx-plus" *ngIf="!isCreatingGroupe"></i>
+          <i class="bx bx-loader-alt bx-spin" *ngIf="isCreatingGroupe"></i>
+          {{ isCreatingGroupe ? 'Création...' : 'Créer' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Share Link Modal -->
+<div class="modal-overlay" *ngIf="showShareModal" (click)="closeShareModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title"><i class="bx bx-share-alt"></i> Partager — {{ shareGroupeName }}</h2>
+      <button class="modal-close-btn" (click)="closeShareModal()"><i class="bx bx-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <p class="share-desc">Partagez ce lien avec les étudiants pour qu'ils rejoignent le groupe :</p>
+      <div class="share-link-box">
+        <input #shareLinkInput type="text" class="form-input share-input" [value]="shareLink" readonly (click)="shareLinkInput.select()">
+        <button class="btn-primary btn-copy" (click)="copyShareLink()">
+          <i class="bx" [class.bx-copy]="!linkCopied" [class.bx-check]="linkCopied"></i>
+          {{ linkCopied ? 'Copié !' : 'Copier' }}
+        </button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" (click)="closeShareModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Restitution Submit Modal (Student) -->
+<div class="modal-overlay" *ngIf="showRestitutionModal" (click)="closeRestitutionModal()">
+  <div class="modal modal-lg" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">
+        <i class="bx" [class.bx-upload]="!isEditMode" [class.bx-edit]="isEditMode"></i>
+        {{ isEditMode ? 'Modifier ma restitution' : 'Soumettre une restitution' }}
+      </h2>
+      <button class="modal-close-btn" (click)="closeRestitutionModal()"><i class="bx bx-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="restitution-info-banner" *ngIf="devoir.type === 'groupe' && myGroupeMembership">
+        <i class="bx bx-info-circle"></i>
+        Vous {{ isEditMode ? 'modifiez' : 'soumettez' }} pour le groupe <strong>{{ myGroupeMembership.groupe?.name }}</strong>
+      </div>
+      <div class="restitution-info-banner" *ngIf="devoir.type !== 'groupe'">
+        <i class="bx bx-info-circle"></i>
+        Restitution individuelle
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Description (optionnel)</label>
+        <textarea class="form-input form-textarea" [(ngModel)]="restitutionDescription" placeholder="Décrivez votre travail..." rows="3" [disabled]="isSubmittingRestitution"></textarea>
+      </div>
+
+      <!-- Existing resources (edit mode) -->
+      <div class="form-group" *ngIf="isEditMode && existingRessources.length > 0">
+        <label class="form-label">Ressources existantes</label>
+        <div class="file-list">
+          <div class="file-item" *ngFor="let res of existingRessources">
+            <i class="bx" [class.bx-file]="res.type === 'doc'" [class.bx-link]="res.type === 'lien'"></i>
+            <span class="file-name">{{ res.type === 'doc' ? getResourceName(res) : res.url }}</span>
+            <button class="file-remove" (click)="removeExistingRessource(res)" [disabled]="isSubmittingRestitution"><i class="bx bx-x"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">{{ isEditMode ? 'Ajouter des fichiers' : 'Fichiers joints' }}</label>
+        <div class="file-upload-area">
+          <input type="file" multiple (change)="onFilesSelected($event)" class="file-input" #fileInput [disabled]="isSubmittingRestitution">
+          <div class="file-upload-placeholder" (click)="fileInput.click()">
+            <i class="bx bx-cloud-upload"></i>
+            <span>Cliquez ou glissez vos fichiers ici</span>
+          </div>
+        </div>
+        <div class="file-list" *ngIf="restitutionFiles.length > 0">
+          <div class="file-item" *ngFor="let f of restitutionFiles; let i = index">
+            <i class="bx bx-file"></i>
+            <span class="file-name">{{ f.name }}</span>
+            <button class="file-remove" (click)="removeFile(i)"><i class="bx bx-x"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">{{ isEditMode ? 'Ajouter des liens' : 'Liens' }}</label>
+        <div class="link-add-row">
+          <input type="url" class="form-input" [(ngModel)]="newLink" placeholder="https://..." [disabled]="isSubmittingRestitution" (keyup.enter)="addLink()">
+          <button class="btn-outline-sm" (click)="addLink()" [disabled]="!newLink.trim() || isSubmittingRestitution">
+            <i class="bx bx-plus"></i> Ajouter
+          </button>
+        </div>
+        <div class="file-list" *ngIf="restitutionLinks.length > 0">
+          <div class="file-item" *ngFor="let l of restitutionLinks; let i = index">
+            <i class="bx bx-link"></i>
+            <span class="file-name">{{ l }}</span>
+            <button class="file-remove" (click)="removeLink(i)"><i class="bx bx-x"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-secondary" (click)="closeRestitutionModal()" [disabled]="isSubmittingRestitution">Annuler</button>
+        <button class="btn-primary" (click)="submitRestitution()" [disabled]="isSubmittingRestitution">
+          <i class="bx bx-upload" *ngIf="!isSubmittingRestitution"></i>
+          <i class="bx bx-loader-alt bx-spin" *ngIf="isSubmittingRestitution"></i>
+          {{ isSubmittingRestitution ? 'Envoi...' : (isEditMode ? 'Enregistrer' : 'Envoyer') }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Grade Modal (Evaluator) -->
+<div class="modal-overlay" *ngIf="showGradeModal" (click)="closeGradeModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title"><i class="bx bx-edit"></i> Attribuer une note</h2>
+      <button class="modal-close-btn" (click)="closeGradeModal()"><i class="bx bx-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <p class="grade-info">
+        <strong>Étudiant :</strong> {{ gradeRestitution?.studentName }}<br>
+        <strong>Type :</strong> {{ gradeRestitution?.type === 'groupe' ? 'Groupe' : 'Solo' }}
+        <span *ngIf="gradeRestitution?.groupeName !== '—'"> — {{ gradeRestitution?.groupeName }}</span>
+      </p>
+      <div class="form-group">
+        <label class="form-label">Note / 20</label>
+        <input type="number" class="form-input" [(ngModel)]="gradeNote" min="0" max="20" step="0.5" placeholder="0 - 20" [disabled]="isGrading">
+      </div>
+      <div class="modal-actions">
+        <button class="btn-danger-sm" *ngIf="gradeRestitution?.note !== null && gradeRestitution?.note !== undefined" (click)="resetNote()" [disabled]="isGrading">
+          <i class="bx bx-reset"></i> Réinitialiser la note
+        </button>
+        <div style="flex:1"></div>
+        <button class="btn-secondary" (click)="closeGradeModal()" [disabled]="isGrading">Annuler</button>
+        <button class="btn-primary" (click)="submitGrade()" [disabled]="isGrading || gradeNote === null">
+          <i class="bx bx-check" *ngIf="!isGrading"></i>
+          <i class="bx bx-loader-alt bx-spin" *ngIf="isGrading"></i>
+          {{ isGrading ? 'Enregistrement...' : 'Enregistrer' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Viewer Modal (Documents & Liens) -->
+<div class="modal-overlay" *ngIf="showViewerModal" (click)="closeViewerModal()">
+  <div class="modal modal-lg" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title"><i class="bx bx-show"></i> Documents & Liens</h2>
+      <button class="modal-close-btn" (click)="closeViewerModal()"><i class="bx bx-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <!-- Documents PDF -->
+      <div class="viewer-section" *ngIf="getViewerDocs(viewerRestitution).length > 0">
+        <h3 class="viewer-section-title"><i class="bx bx-file"></i> Documents</h3>
+        <div class="viewer-list">
+          <a *ngFor="let doc of getViewerDocs(viewerRestitution)" [href]="getResourceUrl(doc)" target="_blank" class="viewer-item viewer-item--doc">
+            <i class="bx bx-file-blank"></i>
+            <span class="viewer-item-name">{{ getResourceName(doc) }}</span>
+            <i class="bx bx-link-external viewer-item-arrow"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Liens -->
+      <div class="viewer-section" *ngIf="getViewerLinks(viewerRestitution).length > 0">
+        <h3 class="viewer-section-title"><i class="bx bx-link"></i> Liens</h3>
+        <div class="viewer-list">
+          <a *ngFor="let lien of getViewerLinks(viewerRestitution)" [href]="lien.url" target="_blank" rel="noopener noreferrer" class="viewer-item viewer-item--link">
+            <i class="bx bx-link-alt"></i>
+            <span class="viewer-item-name">{{ lien.url }}</span>
+            <i class="bx bx-link-external viewer-item-arrow"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="empty-state" *ngIf="getViewerDocs(viewerRestitution).length === 0 && getViewerLinks(viewerRestitution).length === 0">
+        <i class="bx bx-file"></i>
+        <p>Aucune ressource</p>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-secondary" (click)="closeViewerModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>

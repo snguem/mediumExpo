@@ -1,0 +1,127 @@
+<div class="list-page">
+  <!-- Page Header -->
+  <div class="page-top">
+    <div class="page-top__left">
+      <h1 class="page-title">Devoirs</h1>
+      <span class="page-count" *ngIf="!isLoading">{{ filteredDevoirs.length }}</span>
+    </div>
+    <button class="btn-primary" *ngIf="canCreate" (click)="navigateToNewDevoir()">
+      <i class="bx bx-plus"></i>
+      Nouveau devoir
+    </button>
+  </div>
+
+  <!-- Filters Bar -->
+  <div class="filters-bar">
+    <div class="filter-tabs">
+      <button class="filter-tab" [class.active]="statusFilter === 'open'" (click)="setStatusFilter('open')">En cours</button>
+      <button class="filter-tab" [class.active]="statusFilter === 'closed'" (click)="setStatusFilter('closed')">Terminés</button>
+      <button class="filter-tab" [class.active]="statusFilter === 'all'" (click)="setStatusFilter('all')">Tous</button>
+    </div>
+    <div class="search-box">
+      <i class="bx bx-search"></i>
+      <input
+        type="text"
+        placeholder="Rechercher un devoir..."
+        [(ngModel)]="searchQuery"
+        (input)="onSearchInput()"
+        class="search-input"
+      />
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="isLoading">
+    <i class="bx bx-loader-alt bx-spin"></i>
+    <span>Chargement...</span>
+  </div>
+
+  <!-- Table -->
+  <div class="table-container" *ngIf="!isLoading">
+    <div class="table-header table-row">
+      <span class="table-cell wide">Titre</span>
+      <span class="table-cell">Type</span>
+      <span class="table-cell">Statut</span>
+      <span class="table-cell narrow">Groupes</span>
+      <span class="table-cell narrow">Restitutions</span>
+      <span class="table-cell">Clôture</span>
+      <span class="table-cell narrow">Info</span>
+    </div>
+
+    <div class="table-row clickable" *ngFor="let devoir of filteredDevoirs" (click)="navigateToDevoir(devoir)">
+      <span class="table-cell wide">
+        <span class="devoir-name">{{ devoir.name }}</span>
+      </span>
+      <span class="table-cell">
+        <span class="badge" [class]="devoir.type === 'groupe' ? 'badge--blue' : 'badge--gray'">
+          {{ devoir.type === 'groupe' ? 'Groupe' : 'Individuel' }}
+        </span>
+      </span>
+      <span class="table-cell">
+        <span class="badge" [class]="devoir.clos ? 'badge--archived' : 'badge--active'">
+          {{ devoir.clos ? 'Terminé' : 'En cours' }}
+        </span>
+      </span>
+      <span class="table-cell narrow text-center">{{ devoir.groupes?.length || 0 }}</span>
+      <span class="table-cell narrow text-center">—</span>
+      <span class="table-cell">
+        <span *ngIf="devoir.dateFin">
+          {{ devoir.dateFin | date:'dd/MM/yyyy' }}
+          <span class="days-badge" *ngIf="!devoir.clos && daysUntilClose(devoir.dateFin) !== null"
+            [class]="(daysUntilClose(devoir.dateFin) ?? 0) <= 3 ? 'days-badge--urgent' : 'days-badge--normal'">
+            {{ daysUntilClose(devoir.dateFin) === 0 ? 'Auj.' : daysUntilClose(devoir.dateFin) + 'j' }}
+          </span>
+        </span>
+        <span *ngIf="!devoir.dateFin">—</span>
+      </span>
+      <span class="table-cell narrow">
+        <button class="action-btn" title="Plus d'infos" (click)="openInfoModal(devoir)">
+          <i class="bx bx-info-circle"></i>
+        </button>
+      </span>
+    </div>
+
+    <div class="table-empty" *ngIf="filteredDevoirs.length === 0">
+      <i class="bx bx-task"></i>
+      <p>Aucun devoir trouvé</p>
+    </div>
+  </div>
+</div>
+
+<!-- Info Modal -->
+<div class="modal-overlay" *ngIf="showInfoModal" (click)="closeInfoModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">
+        <i class="bx bx-info-circle"></i>
+        {{ selectedDevoir?.name }}
+      </h2>
+      <button class="modal-close-btn" (click)="closeInfoModal()">
+        <i class="bx bx-x"></i>
+      </button>
+    </div>
+
+    <div class="modal-body" *ngIf="selectedDevoir">
+      <div class="info-row">
+        <span class="info-label">Type</span>
+        <span class="info-value">{{ selectedDevoir.type === 'groupe' ? 'Groupe' : 'Individuel' }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Gestionnaire / Créateur</span>
+        <span class="info-value">{{ selectedDevoir.evaluateur?.user?.name || '—' }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Évaluateur</span>
+        <span class="info-value">{{ selectedDevoir.evaluateur?.user?.name || '—' }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Date de clôture</span>
+        <span class="info-value">{{ selectedDevoir.dateFin ? (selectedDevoir.dateFin | date:'dd/MM/yyyy') : '—' }}</span>
+      </div>
+      <div class="info-row" *ngIf="selectedDevoir.description">
+        <span class="info-label">Description</span>
+        <span class="info-value">{{ selectedDevoir.description }}</span>
+      </div>
+    </div>
+  </div>
+</div>

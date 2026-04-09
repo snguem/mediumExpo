@@ -1,0 +1,240 @@
+<div class="list-page">
+  <!-- Page Header -->
+  <div class="page-top">
+    <div class="page-top__left">
+      <h1 class="page-title">Classes</h1>
+      <span class="page-count" *ngIf="!isLoading">{{ filteredClasses.length }}</span>
+    </div>
+    <!-- Admin actions -->
+    <div class="page-top__actions" *ngIf="isAdmin">
+      <button class="btn-invite btn-invite--orange" (click)="openInvitationModal('GESTIONNAIRE')" title="Inviter des gestionnaires">
+        <i class="bx bx-briefcase"></i>
+        Inviter gestionnaires
+      </button>
+      <button class="btn-invite btn-invite--purple" (click)="openInvitationModal('PROFESSEUR')" title="Inviter des évaluateurs">
+        <i class="bx bx-user-check"></i>
+        Inviter évaluateurs
+      </button>
+      <button class="btn-primary" (click)="openClasseModal()">
+        <i class="bx bx-plus"></i>
+        Nouvelle classe
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters Bar -->
+  <div class="filters-bar">
+    <div class="filter-tabs">
+      <button class="filter-tab" [class.active]="statusFilter === 'active'" (click)="setStatusFilter('active')">Actives</button>
+      <button class="filter-tab" [class.active]="statusFilter === 'archived'" (click)="setStatusFilter('archived')">Archivées</button>
+      <button class="filter-tab" [class.active]="statusFilter === 'all'" (click)="setStatusFilter('all')">Toutes</button>
+    </div>
+    <div class="search-box">
+      <i class="bx bx-search"></i>
+      <input
+        type="text"
+        placeholder="Rechercher une classe..."
+        [(ngModel)]="searchQuery"
+        (input)="onSearchInput()"
+        class="search-input"
+      />
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="isLoading">
+    <i class="bx bx-loader-alt bx-spin"></i>
+    <span>Chargement...</span>
+  </div>
+
+  <!-- Table -->
+  <div class="table-container" *ngIf="!isLoading">
+    <!-- Header -->
+    <div class="table-header table-row">
+      <span class="table-cell wide">Nom</span>
+      <span class="table-cell">Code</span>
+      <span class="table-cell narrow">Statut</span>
+      <span class="table-cell actions-cell">Actions</span>
+    </div>
+
+    <!-- Rows -->
+    <div class="table-row" *ngFor="let classe of filteredClasses">
+      <span class="table-cell wide">
+        <span class="class-name">{{ classe.name }}</span>
+      </span>
+      <span class="table-cell">
+        <code class="code-badge">{{ classe.code }}</code>
+      </span>
+      <span class="table-cell narrow">
+        <span class="status-badge" [class]="classe.active ? 'status-badge--active' : 'status-badge--archived'">
+          {{ classe.active ? 'Active' : 'Archivée' }}
+        </span>
+      </span>
+      <span class="table-cell actions-cell">
+        <!-- Admin: 3 copy links + invite students + students -->
+        <ng-container *ngIf="isAdmin">
+          <button class="action-btn" title="Lien Gestionnaire" (click)="copyLink('gestionnaire', classe.code)">
+            <i class="bx bx-briefcase"></i>
+          </button>
+          <button class="action-btn" title="Lien Évaluateur" (click)="copyLink('evaluateur', classe.code)">
+            <i class="bx bx-user-check"></i>
+          </button>
+          <button class="action-btn" title="Lien Étudiant" (click)="copyLink('etudiant', classe.code)">
+            <i class="bx bx-book-reader"></i>
+          </button>
+          <button class="action-btn action-btn--primary" title="Inviter des étudiants" (click)="openStudentInviteModal(classe)">
+            <i class="bx bx-user-plus"></i>
+          </button>
+          <button class="action-btn" title="Voir les étudiants" (click)="openStudentModal(classe)">
+            <i class="bx bx-group"></i>
+          </button>
+        </ng-container>
+
+        <!-- Gestionnaire: 2 copy links + invite students + students -->
+        <ng-container *ngIf="isGestionnaire">
+          <button class="action-btn" title="Lien Évaluateur" (click)="copyLink('evaluateur', classe.code)">
+            <i class="bx bx-user-check"></i>
+          </button>
+          <button class="action-btn" title="Lien Étudiant" (click)="copyLink('etudiant', classe.code)">
+            <i class="bx bx-book-reader"></i>
+          </button>
+          <button class="action-btn action-btn--primary" title="Inviter des étudiants" (click)="openStudentInviteModal(classe)">
+            <i class="bx bx-user-plus"></i>
+          </button>
+          <button class="action-btn" title="Voir les étudiants" (click)="openStudentModal(classe)">
+            <i class="bx bx-group"></i>
+          </button>
+        </ng-container>
+
+        <!-- Evaluateur: students only -->
+        <ng-container *ngIf="isEvaluateur">
+          <button class="action-btn" title="Voir les étudiants" (click)="openStudentModal(classe)">
+            <i class="bx bx-group"></i>
+          </button>
+        </ng-container>
+
+        <!-- Etudiant: students -->
+        <ng-container *ngIf="isEtudiant">
+          <button class="action-btn" title="Voir les étudiants" (click)="openStudentModal(classe)">
+            <i class="bx bx-group"></i>
+          </button>
+        </ng-container>
+      </span>
+    </div>
+
+    <!-- Empty -->
+    <div class="table-empty" *ngIf="filteredClasses.length === 0">
+      <i class="bx bx-book"></i>
+      <p>Aucune classe trouvée</p>
+    </div>
+  </div>
+</div>
+
+<!-- Classe Create Modal -->
+<div class="modal-overlay" *ngIf="showClasseModal" (click)="closeClasseModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <app-classe-form
+      [orgId]="orgId"
+      [profilId]="currentProfil?.id || 0"
+      (onSuccess)="onClasseCreated()"
+      (onCancel)="closeClasseModal()"
+    ></app-classe-form>
+  </div>
+</div>
+
+<!-- Invitation Modal -->
+<div class="modal-overlay modal-overlay--wide" *ngIf="showInvitationModal" (click)="closeInvitationModal()">
+  <div class="modal modal--wide" (click)="$event.stopPropagation()">
+    <app-invitation-form
+      [orgId]="orgId"
+      [role]="invitationRole"
+      (onSuccess)="onInvitationSuccess()"
+      (onCancel)="closeInvitationModal()"
+    ></app-invitation-form>
+  </div>
+</div>
+<div class="modal-overlay" *ngIf="showStudentModal" (click)="closeStudentModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">
+        <i class="bx bx-group"></i>
+        Étudiants — {{ selectedClasse?.name }}
+      </h2>
+      <button class="modal-close-btn" (click)="closeStudentModal()">
+        <i class="bx bx-x"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="loading-state" *ngIf="loadingStudents">
+        <i class="bx bx-loader-alt bx-spin"></i>
+        <span>Chargement...</span>
+      </div>
+
+      <div class="student-list" *ngIf="!loadingStudents">
+        <div class="student-item" *ngFor="let membre of students">
+          <div class="student-avatar">
+            {{ (membre.profil?.user?.name || 'E')[0].toUpperCase() }}
+          </div>
+          <div class="student-info">
+            <span class="student-name">{{ membre.profil?.user?.name || membre.profil?.user?.username || '—' }}</span>
+            <span class="student-email">{{ membre.profil?.user?.email || '—' }}</span>
+          </div>
+        </div>
+
+        <div class="modal-empty" *ngIf="students.length === 0">
+          <p>Aucun étudiant dans cette classe</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Student Invite Modal -->
+<div class="modal-overlay" *ngIf="showStudentInviteModal" (click)="closeStudentInviteModal()">
+  <div class="modal modal--invite" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">
+        <i class="bx bx-user-plus"></i>
+        Inviter des étudiants — {{ studentInviteClasse?.name }}
+      </h2>
+      <button class="modal-close-btn" (click)="closeStudentInviteModal()">
+        <i class="bx bx-x"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="invite-emails-section">
+        <label class="invite-label">Emails des étudiants</label>
+        <div class="email-row" *ngFor="let email of studentEmails; let i = index; trackBy: trackByIndex">
+          <input
+            type="email"
+            class="invite-input"
+            [(ngModel)]="studentEmails[i]"
+            placeholder="etudiant@email.com"
+            [disabled]="isInvitingStudents"
+          >
+          <button class="email-remove-btn" *ngIf="studentEmails.length > 1" (click)="removeStudentEmail(i)" [disabled]="isInvitingStudents">
+            <i class="bx bx-x"></i>
+          </button>
+        </div>
+        <button class="email-add-btn" (click)="addStudentEmail()" [disabled]="isInvitingStudents">
+          <i class="bx bx-plus"></i> Ajouter un email
+        </button>
+      </div>
+
+      <div class="invite-message-section">
+        <label class="invite-label">Message (optionnel)</label>
+        <textarea class="invite-textarea" [(ngModel)]="studentInviteMessage" placeholder="Un message pour les étudiants..." rows="2" [disabled]="isInvitingStudents"></textarea>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeStudentInviteModal()" [disabled]="isInvitingStudents">Annuler</button>
+        <button class="btn-primary" (click)="submitStudentInvitations()" [disabled]="isInvitingStudents || validStudentEmails.length === 0">
+          <i class="bx bx-send" *ngIf="!isInvitingStudents"></i>
+          <i class="bx bx-loader-alt bx-spin" *ngIf="isInvitingStudents"></i>
+          {{ isInvitingStudents ? 'Envoi...' : 'Envoyer ' + validStudentEmails.length + ' invitation(s)' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,152 @@
+.organisation-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--fond-secondary);
+  border: var(--border-1);
+  border-radius: var(--radius-3);
+  overflow: hidden;
+  transition: all 0.3s ease;
+  height: 100%;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  text-decoration: none;
+
+  &:hover {
+    border-color: var(--primary-color);
+    box-shadow: 0 14px 22px rgba(2, 124, 205, 0.15);
+
+    .open-hint {
+      color: var(--primary-color);
+      gap: 8px;
+    }
+  }
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px;
+  border-bottom: var(--border-1);
+}
+
+.org-logo {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-2);
+  background: linear-gradient(150deg, #ecf7ff, #d8ecfb);
+  color: var(--primary-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: var(--text-7);
+  flex-shrink: 0;
+}
+
+.card-actions {
+  display: flex;
+  gap: 8px;
+
+  .btn-icon {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-label-color);
+    padding: 8px;
+    border-radius: var(--radius-1);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &:hover {
+      background: var(--fond-primary);
+      color: var(--text-color);
+    }
+
+    &.delete-btn:hover {
+      background: rgba(208, 28, 28, 0.1);
+      color: var(--rouge);
+    }
+  }
+}
+
+.card-content {
+  padding: 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .org-name {
+    margin: 0;
+    font-size: var(--text-7);
+    font-weight: 600;
+    color: var(--text-color);
+  }
+
+  .org-code {
+    margin: 0;
+    font-size: var(--text-9);
+    color: var(--text-label-color);
+    font-family: monospace;
+  }
+}
+
+.org-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  .stat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    small {
+      font-size: var(--text-10);
+      color: var(--text-label-color);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    strong {
+      font-size: var(--text-8);
+      color: var(--text-color);
+    }
+  }
+}
+
+.card-footer {
+  padding: 20px;
+  border-top: var(--border-1);
+  background: linear-gradient(145deg, #fafcff, #f3f8fc);
+
+  .open-hint {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--text-label-color);
+    font-size: var(--text-8);
+    font-weight: 500;
+    transition: all 0.2s;
+
+    svg {
+      flex-shrink: 0;
+      transition: transform 0.2s;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .organisation-card {
+    border-radius: var(--radius-2);
+  }
+
+  .card-header,
+  .card-content,
+  .card-footer {
+    padding: 16px;
+  }
+}

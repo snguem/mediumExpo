@@ -1,0 +1,49 @@
+<div class="modal-inner">
+  <div class="modal-header">
+    <div class="modal-header__title">
+      <div class="modal-icon modal-icon--blue">
+        <i class="bx bx-book-add"></i>
+      </div>
+      <h2>Nouvelle classe</h2>
+    </div>
+    <button class="modal-close" (click)="cancel()" type="button">
+      <i class="bx bx-x"></i>
+    </button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label" for="className">
+          Nom de la classe <span class="required">*</span>
+        </label>
+        <input
+          id="className"
+          type="text"
+          class="form-input"
+          placeholder="Ex: Terminale A, Licence 3 Informatique..."
+          formControlName="name"
+          [class.error]="form.get('name')?.invalid && form.get('name')?.touched"
+          autocomplete="off"
+        />
+        <span class="form-error" *ngIf="form.get('name')?.errors?.['required'] && form.get('name')?.touched">
+          Le nom est obligatoire
+        </span>
+        <span class="form-error" *ngIf="form.get('name')?.errors?.['minlength'] && form.get('name')?.touched">
+          Minimum 2 caractères
+        </span>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn--secondary" (click)="cancel()" [disabled]="isLoading">
+        Annuler
+      </button>
+      <button type="submit" class="btn btn--primary" [disabled]="isLoading || form.invalid">
+        <i class="bx bx-loader-alt bx-spin" *ngIf="isLoading"></i>
+        <i class="bx bx-plus" *ngIf="!isLoading"></i>
+        {{ isLoading ? 'Création...' : 'Créer la classe' }}
+      </button>
+    </div>
+  </form>
+</div>

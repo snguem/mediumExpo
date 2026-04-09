@@ -1,0 +1,13 @@
+<aside class="sidebar" [class.closed]="!open">
+  <nav class="nav-menu">
+    <a
+      *ngFor="let item of menuItems"
+      [routerLink]="item.path"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      class="nav-link">
+      <i [class]="item.icon"></i>
+      <span class="nav-label">{{ item.label }}</span>
+    </a>
+  </nav>
+</aside>

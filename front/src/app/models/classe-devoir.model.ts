@@ -1,0 +1,14 @@
+import { CoreModel } from '../core/models/core.model';
+
+export class ClasseDevoirModel {
+  id: number = 0;
+  classe_id: number = 0;
+  devoir_id: number = 0;
+  active: boolean = true;
+  createAt: string = new Date().toISOString();
+  statut?: any;
+  created_at?: string;
+  updated_at?: string;
+  classe?: any;
+  devoir?: any;
+}

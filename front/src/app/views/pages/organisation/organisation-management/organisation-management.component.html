@@ -1,0 +1,205 @@
+<!-- HEADER -->
+<header class="org-header">
+  <div class="org-header__container">
+    <!-- Logo & Title -->
+    <div class="org-header__left">
+      <div class="org-header__logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+      </div>
+      <div class="org-header__title-section">
+        <h1 class="org-header__title">Organizations</h1>
+      </div>
+    </div>
+
+    <!-- Right Actions -->
+    <div class="org-header__right">
+      <div class="org-header__notification-wrapper">
+        <button
+          class="org-header__icon-btn"
+          title="Invitations"
+          (click)="toggleInvitationsOverlay()"
+          [class.has-notifications]="invitations.length > 0"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="org-header__notification-badge" *ngIf="invitations.length > 0">
+            {{ invitations.length > 9 ? '9+' : invitations.length }}
+          </span>
+        </button>
+      </div>
+
+      <div class="org-header__avatar" (click)="toggleUserMenu()">
+        <span>{{ currentUser?.name?.[0]?.toUpperCase() || 'U' }}</span>
+      </div>
+
+      <!-- USER MENU DROPDOWN -->
+      <div class="org-user-menu" *ngIf="showUserMenu">
+        <div class="org-user-menu__header">
+          <div class="org-user-menu__avatar">
+            {{ currentUser?.name?.[0]?.toUpperCase() || 'U' }}
+          </div>
+          <div class="org-user-menu__user-info">
+            <strong>{{ currentUser?.name || 'Utilisateur' }}</strong>
+            <small>{{ currentUser?.username || currentUser?.email || 'user@example.com' }}</small>
+          </div>
+        </div>
+        <div class="org-user-menu__divider"></div>
+        <button class="org-user-menu__item" (click)="logout()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          <span>Déconnexion</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN CONTENT -->
+<main class="org-main">
+  <div class="org-container">
+    <!-- Page Title -->
+    <div class="org-section-header">
+      <h2 class="org-section-title">Vos Organisations</h2>
+      <p class="org-section-subtitle">Gérez et explorez toutes vos organisations</p>
+    </div>
+
+    <!-- Actions Bar -->
+    <div class="org-actions">
+      <div class="org-search-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          type="text"
+          class="org-search-input"
+          placeholder="Search for an organization..."
+          [(ngModel)]="searchQuery"
+          (ngModelChange)="onSearchChange($event)"
+        />
+      </div>
+
+      <button class="org-btn org-btn--primary" (click)="openCreateModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>Nouvelle organisation</span>
+      </button>
+    </div>
+
+    <!-- Loading State -->
+    <div class="org-loading" *ngIf="isLoading">
+      <div class="org-spinner"></div>
+      <p>Chargement des organisations...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div class="org-empty" *ngIf="!isLoading && filteredOrganisations.length === 0">
+      <div class="org-empty__icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+      </div>
+      <h3 class="org-empty__title">Aucune organisation trouvée</h3>
+      <p class="org-empty__text">
+        {{ searchQuery ? 'Essayez un autre terme de recherche' : 'Créez votre première organisation pour commencer' }}
+      </p>
+      <button class="org-btn org-btn--secondary" (click)="openCreateModal()" *ngIf="!searchQuery">
+        Créer une organisation
+      </button>
+    </div>
+
+    <!-- Organisations Grid -->
+    <div class="org-grid" *ngIf="!isLoading && filteredOrganisations.length > 0">
+      <div class="org-card-wrapper" *ngFor="let org of filteredOrganisations">
+        <div class="org-card" (click)="navigateToOrganisation(org.code)">
+          <div class="org-card__left">
+            <div class="org-card__icon">
+              <span>{{ org?.name![0].toUpperCase() || 'O' }}</span>
+            </div>
+          </div>
+
+          <div class="org-card__right">
+            <h3 class="org-card__title">{{ org.name }}</h3>
+            <p class="org-card__meta">{{ roles_string[org.user_profil.role] || "-" }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- CREATE ORGANISATION MODAL -->
+<div class="org-modal-overlay" *ngIf="showCreateModal" (click)="closeCreateModal()">
+  <div class="org-modal" (click)="$event.stopPropagation()">
+    <div class="org-modal__header">
+      <h2>Créer une nouvelle organisation</h2>
+      <button class="org-modal__close" (click)="closeCreateModal()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="org-modal__content">
+      <app-organisation-form (onSuccess)="onOrganisationCreated()" (onCancel)="closeCreateModal()"></app-organisation-form>
+    </div>
+  </div>
+</div>
+
+<!-- INVITATIONS OVERLAY -->
+<div class="org-invitations-overlay" *ngIf="showInvitationsOverlay">
+  <div class="org-invitations-frame">
+    <div class="org-invitations-header">
+      <h3>Invitations</h3>
+      <button class="org-invitations-close" (click)="closeInvitationsOverlay()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="org-invitations-content">
+      <div *ngIf="recentInvitations.length === 0" class="org-invitations-empty">
+        <p>Aucune invitation en attente</p>
+      </div>
+
+      <div class="org-invitations-list" *ngIf="recentInvitations.length > 0">
+        <div class="org-invitation-item" *ngFor="let invitation of recentInvitations">
+          <div class="org-invitation-info">
+            <h4>{{ invitation.name }}</h4>
+            <p class="org-invitation-type">{{ invitation.type || 'Invitation' }}</p>
+            <small class="org-invitation-date">
+              {{ invitation.created_at ? (invitation.created_at | date: 'short') : 'Récemment' }}
+            </small>
+          </div>
+          <div class="org-invitation-actions">
+            <button class="org-invitation-btn org-invitation-btn--accept" (click)="acceptInvitation(invitation)">
+              Accepter
+            </button>
+            <button class="org-invitation-btn org-invitation-btn--decline" (click)="declineInvitation(invitation)">
+              Refuser
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="org-invitations-footer" *ngIf="invitations.length > 3">
+      <button class="org-invitations-view-all" (click)="viewAllInvitations()">
+        Tout voir
+      </button>
+    </div>
+  </div>
+</div>

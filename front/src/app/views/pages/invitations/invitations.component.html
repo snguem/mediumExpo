@@ -1,0 +1,53 @@
+<div class="invitations-container">
+  <div class="page-header">
+    <h1>Invitations</h1>
+    <p>Gérez vos invitations reçues</p>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-container" *ngIf="isLoading">
+    <i class="bx bx-loader-alt bx-spin loading-icon"></i>
+    <p>Chargement des invitations...</p>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="!isLoading && invitations.length === 0">
+    <i class="bx bx-envelope empty-icon"></i>
+    <h3>Aucune invitation</h3>
+    <p>Vous n'avez pas d'invitations pour le moment.</p>
+  </div>
+
+  <!-- Invitations List -->
+  <div class="invitations-list" *ngIf="!isLoading && invitations.length > 0">
+    <div class="invitation-item" *ngFor="let inv of invitations">
+      <div class="inv-icon">
+        <i class="bx bx-envelope"></i>
+      </div>
+      <div class="inv-content">
+        <h4>{{ inv.name }}</h4>
+        <p class="inv-message" *ngIf="inv.message">{{ inv.message }}</p>
+        <div class="inv-meta">
+          <span *ngIf="inv.createur_mail">
+            <i class="bx bx-user"></i> {{ inv.createur_mail }}
+          </span>
+          <span *ngIf="inv.type">
+            <i class="bx bx-tag"></i> {{ inv.type }}
+          </span>
+        </div>
+      </div>
+      <div class="inv-actions">
+        <span class="status-badge" [ngClass]="getStatusClass(inv)">
+          {{ getStatusLabel(inv) }}
+        </span>
+        <div class="action-buttons" *ngIf="inv.active && !inv.confirmer">
+          <button class="btn btn-accept" (click)="acceptInvitation(inv)" title="Accepter">
+            <i class="bx bx-check"></i>
+          </button>
+          <button class="btn btn-reject" (click)="rejectInvitation(inv)" title="Refuser">
+            <i class="bx bx-x"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

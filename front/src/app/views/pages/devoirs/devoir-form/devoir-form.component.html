@@ -1,0 +1,125 @@
+<div class="form-page">
+  <div class="form-header">
+    <button class="btn-back" (click)="cancel()">
+      <i class="bx bx-arrow-back"></i>
+      Retour
+    </button>
+    <h1 class="form-title">Nouveau devoir</h1>
+  </div>
+
+  <div class="form-card">
+    <form [formGroup]="form" (ngSubmit)="submit()">
+
+      <!-- Titre -->
+      <div class="form-group">
+        <label class="form-label" for="name">Titre <span class="required">*</span></label>
+        <input
+          id="name"
+          type="text"
+          class="form-input"
+          placeholder="Titre du devoir"
+          formControlName="name"
+          [class.error]="form.get('name')?.invalid && form.get('name')?.touched"
+        />
+        <span class="form-error" *ngIf="form.get('name')?.errors?.['required'] && form.get('name')?.touched">
+          Le titre est requis
+        </span>
+        <span class="form-error" *ngIf="form.get('name')?.errors?.['minlength'] && form.get('name')?.touched">
+          Minimum 3 caractères
+        </span>
+      </div>
+
+      <!-- Description -->
+      <div class="form-group">
+        <label class="form-label" for="description">Description</label>
+        <textarea
+          id="description"
+          class="form-input form-textarea"
+          placeholder="(optionnel)"
+          formControlName="description"
+          rows="3"
+        ></textarea>
+      </div>
+
+      <!-- Type -->
+      <div class="form-group">
+        <label class="form-label">Type <span class="required">*</span></label>
+        <div class="radio-group">
+          <label class="radio-item" [class.selected]="form.get('type')?.value === 'individuel'">
+            <input type="radio" formControlName="type" value="individuel" />
+            <i class="bx bx-user"></i>
+            Individuel
+          </label>
+          <label class="radio-item" [class.selected]="form.get('type')?.value === 'groupe'">
+            <input type="radio" formControlName="type" value="groupe" />
+            <i class="bx bx-group"></i>
+            Groupe
+          </label>
+        </div>
+      </div>
+
+      <!-- Date de clôture -->
+      <div class="form-group">
+        <label class="form-label" for="dateFin">Date de clôture <span class="required">*</span></label>
+        <input
+          id="dateFin"
+          type="datetime-local"
+          class="form-input"
+          formControlName="dateFin"
+          [class.error]="form.get('dateFin')?.invalid && form.get('dateFin')?.touched"
+        />
+        <span class="form-error" *ngIf="form.get('dateFin')?.errors?.['required'] && form.get('dateFin')?.touched">
+          La date de clôture est requise
+        </span>
+      </div>
+
+      <!-- Évaluateur (Gestionnaire only) -->
+      <div class="form-group" *ngIf="isGestionnaire">
+        <label class="form-label" for="evaluateur_profil_id">Évaluateur</label>
+        <select id="evaluateur_profil_id" class="form-input" formControlName="evaluateur_profil_id">
+          <option [ngValue]="null">— Choisir un évaluateur —</option>
+          <option *ngFor="let eval of evaluateurs" [value]="eval.id">
+            {{ eval.user?.name || eval.user?.username || eval.user?.email }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Auto-fill info for Evaluateur -->
+      <div class="info-box" *ngIf="isEvaluateur && currentProfil">
+        <i class="bx bx-info-circle"></i>
+        <span>Vous serez automatiquement assigné comme évaluateur de ce devoir.</span>
+      </div>
+
+      <!-- Classes Selection -->
+      <div class="form-group">
+        <label class="form-label">Classes concernées</label>
+        <div class="classes-grid" *ngIf="availableClasses.length > 0">
+          <label class="classe-checkbox" *ngFor="let classe of availableClasses"
+            [class.selected]="isClasseSelected(classe.id)"
+            (click)="toggleClasse(classe.id)">
+            <i class="bx" [class.bx-checkbox-checked]="isClasseSelected(classe.id)" [class.bx-checkbox]="!isClasseSelected(classe.id)"></i>
+            <span class="classe-name">{{ classe.name }}</span>
+            <span class="classe-code">{{ classe.code }}</span>
+          </label>
+        </div>
+        <div class="info-box" *ngIf="availableClasses.length === 0">
+          <i class="bx bx-info-circle"></i>
+          <span>Aucune classe disponible dans cette organisation.</span>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" (click)="cancel()" [disabled]="isSubmitting">
+          Annuler
+        </button>
+        <button type="submit" class="btn-submit" [disabled]="form.invalid || isSubmitting">
+          <i class="bx bx-loader-alt bx-spin" *ngIf="isSubmitting"></i>
+          <i class="bx bx-check" *ngIf="!isSubmitting"></i>
+          {{ isSubmitting ? 'Création...' : 'Créer le devoir' }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>

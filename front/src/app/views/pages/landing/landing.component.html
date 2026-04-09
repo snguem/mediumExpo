@@ -1,0 +1,313 @@
+<!-- Navigation -->
+<nav class="navbar" [class.scrolled]="isNavScrolled">
+  <div class="nav-container">
+    <a class="nav-logo" routerLink="/landing">
+      <span class="logo-icon">M</span>
+      <span class="logo-text">mediumExpo</span>
+    </a>
+
+    <div class="nav-links" [class.open]="mobileMenuOpen">
+      <a (click)="scrollTo('.features-section'); mobileMenuOpen = false">Fonctionnalités</a>
+      <a (click)="scrollTo('.how-section'); mobileMenuOpen = false">Comment ça marche</a>
+      <a (click)="scrollTo('.roles-section'); mobileMenuOpen = false">Rôles</a>
+      <a (click)="scrollTo('.stats-section'); mobileMenuOpen = false">Chiffres</a>
+    </div>
+
+    <div class="nav-actions">
+      <a *ngIf="!isUserLoggedIn" routerLink="/auth/login" class="nav-btn-ghost">Se connecter</a>
+      <a *ngIf="isUserLoggedIn" routerLink="/dashboard" class="nav-btn-ghost">
+        <i class="bx bx-grid-alt"></i> Tableau de bord
+      </a>
+      <a *ngIf="!isUserLoggedIn" routerLink="/auth/register" class="nav-btn-primary">
+        Commencer <i class="bx bx-right-arrow-alt"></i>
+      </a>
+    </div>
+
+    <button class="mobile-toggle" (click)="toggleMobileMenu()" [attr.aria-label]="'Menu'">
+      <span [class.open]="mobileMenuOpen"></span>
+      <span [class.open]="mobileMenuOpen"></span>
+      <span [class.open]="mobileMenuOpen"></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="hero-bg-shapes">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+  </div>
+
+  <div class="hero-container">
+    <div class="hero-badge">
+      <i class="bx bxs-graduation"></i>
+      Plateforme Dakar
+    </div>
+
+    <h1 class="hero-title">
+      Centralisez vos devoirs.
+      <br>
+      <span class="accent-text">Simplifiez l'évaluation.</span>
+    </h1>
+
+    <p class="hero-description">
+      mediumExpo centralise la gestion des devoirs, des restitutions et des notes pour les institutions de Dakar.
+      Professeurs, attachés de classe et étudiants — tout le monde sur la même plateforme.
+    </p>
+
+    <div class="hero-actions">
+      <a routerLink="/auth/register" class="btn-primary">
+        Créer un compte gratuitement
+        <i class="bx bx-right-arrow-alt"></i>
+      </a>
+      <a (click)="scrollTo('.how-section')" class="btn-outline">
+        <i class="bx bx-play-circle"></i>
+        Voir comment ça marche
+      </a>
+    </div>
+
+    <!-- Hero visual / Dashboard mockup -->
+    <div class="hero-visual">
+      <div class="mockup-window">
+        <div class="mockup-topbar">
+          <div class="mockup-dots">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="mockup-url">
+            <i class="bx bx-lock-alt"></i>
+            app.mediumexpo.sn/dashboard
+          </div>
+        </div>
+        <div class="mockup-content">
+          <div class="mockup-sidebar">
+            <div class="mockup-sidebar-item active"><i class="bx bx-grid-alt"></i></div>
+            <div class="mockup-sidebar-item"><i class="bx bx-book-open"></i></div>
+            <div class="mockup-sidebar-item"><i class="bx bx-group"></i></div>
+            <div class="mockup-sidebar-item"><i class="bx bx-bar-chart"></i></div>
+            <div class="mockup-sidebar-item"><i class="bx bx-cog"></i></div>
+          </div>
+          <div class="mockup-main">
+            <div class="mockup-header-bar">
+              <div class="mockup-header-title"></div>
+              <div class="mockup-header-avatar"></div>
+            </div>
+            <div class="mockup-cards">
+              <div class="mockup-card card-blue">
+                <i class="bx bx-task"></i>
+                <div class="mockup-card-info">
+                  <div class="line w70"></div>
+                  <div class="line w40"></div>
+                </div>
+              </div>
+              <div class="mockup-card card-green">
+                <i class="bx bx-group"></i>
+                <div class="mockup-card-info">
+                  <div class="line w70"></div>
+                  <div class="line w40"></div>
+                </div>
+              </div>
+              <div class="mockup-card card-purple">
+                <i class="bx bx-line-chart"></i>
+                <div class="mockup-card-info">
+                  <div class="line w70"></div>
+                  <div class="line w40"></div>
+                </div>
+              </div>
+            </div>
+            <div class="mockup-table">
+              <div class="mockup-table-row header">
+                <div class="cell w30"></div>
+                <div class="cell w20"></div>
+                <div class="cell w20"></div>
+                <div class="cell w15"></div>
+              </div>
+              <div class="mockup-table-row" *ngFor="let r of [1,2,3]">
+                <div class="cell w30"></div>
+                <div class="cell w20"></div>
+                <div class="cell w20"></div>
+                <div class="cell w15 accent"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Trust bar -->
+<section class="trust-bar">
+  <div class="trust-container">
+    <p class="trust-label">Conçu pour l'écosystème éducatif</p>
+    <div class="trust-items">
+      <span><i class="bx bxs-graduation"></i> Toutes les écoles</span>
+      <span><i class="bx bx-book-open"></i> Classes & Devoirs</span>
+      <span><i class="bx bx-chalkboard"></i> Professeurs</span>
+      <span><i class="bx bx-user"></i> Étudiants</span>
+      <span><i class="bx bx-bar-chart-alt-2"></i> Évaluations</span>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+  <div class="section-container">
+    <div class="section-header">
+      <span class="section-badge"><i class="bx bx-grid-alt"></i> Fonctionnalités</span>
+      <h2 class="section-title">
+        Tout ce dont vous avez besoin,
+        <span class="accent-text">rien de superflu.</span>
+      </h2>
+      <p class="section-subtitle">
+        Une plateforme pensée pour simplifier le quotidien des professeurs, attachés de classe et étudiants.
+      </p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card" *ngFor="let feature of features">
+        <div class="feature-icon">
+          <i [class]="feature.icon"></i>
+        </div>
+        <h3>{{ feature.title }}</h3>
+        <p>{{ feature.description }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="how-section">
+  <div class="section-container">
+    <div class="section-header">
+      <span class="section-badge"><i class="bx bx-compass"></i> Processus</span>
+      <h2 class="section-title">
+        Opérationnel en
+        <span class="accent-text">4 étapes.</span>
+      </h2>
+      <p class="section-subtitle">
+        De la création de votre organisation à l'évaluation de vos étudiants, tout est fluide.
+      </p>
+    </div>
+
+    <div class="steps-grid">
+      <div class="step-card" *ngFor="let step of steps; let i = index">
+        <div class="step-icon">
+          <i [class]="step.icon"></i>
+        </div>
+        <div class="step-number">{{ step.number }}</div>
+        <h3>{{ step.title }}</h3>
+        <p>{{ step.description }}</p>
+        <div class="step-connector" *ngIf="i < steps.length - 1">
+          <i class="bx bx-chevron-right"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section">
+  <div class="section-container">
+    <div class="stats-grid">
+      <div class="stat-card" *ngFor="let stat of stats">
+        <i [class]="stat.icon" class="stat-icon"></i>
+        <div class="stat-value">{{ stat.value }}</div>
+        <div class="stat-label">{{ stat.label }}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Roles Section -->
+<section class="roles-section">
+  <div class="section-container">
+    <div class="section-header">
+      <span class="section-badge"><i class="bx bx-user-circle"></i> Rôles</span>
+      <h2 class="section-title">
+        Un espace dédié pour
+        <span class="accent-text">chaque acteur.</span>
+      </h2>
+      <p class="section-subtitle">
+        Chaque utilisateur dispose de fonctionnalités adaptées à son rôle dans l'écosystème pédagogique.
+      </p>
+    </div>
+
+    <div class="roles-grid">
+      <div class="role-card" *ngFor="let role of roles; let i = index">
+        <div class="role-header">
+          <div class="role-icon-wrap">
+            <i [class]="role.icon"></i>
+          </div>
+          <div>
+            <h3>{{ role.title }}</h3>
+            <span class="role-subtitle">{{ role.subtitle }}</span>
+          </div>
+        </div>
+        <ul class="role-items">
+          <li *ngFor="let item of role.items">
+            <i class="bx bx-check-circle"></i>
+            {{ item }}
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+  <div class="section-container">
+    <div class="cta-content">
+      <i class="bx bx-rocket cta-icon"></i>
+      <h2>
+        Prêt à transformer la gestion
+        <span class="accent-text">de vos devoirs ?</span>
+      </h2>
+      <p>
+        Rejoignez mediumExpo et simplifiez la coordination pédagogique au sein de votre établissement.
+      </p>
+      <div class="cta-actions">
+        <a routerLink="/auth/register" class="btn-primary btn-lg">
+          Créer un compte gratuitement
+          <i class="bx bx-right-arrow-alt"></i>
+        </a>
+        <a routerLink="/auth/login" class="btn-outline">
+          <i class="bx bx-log-in"></i>
+          Déjà inscrit ? Se connecter
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="nav-logo">
+          <span class="logo-icon">M</span>
+          <span class="logo-text">mediumExpo</span>
+        </a>
+        <p>Plateforme de centralisation et gestion des devoirs toutes les ecoles Dakar.</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h4>Plateforme</h4>
+          <a (click)="scrollTo('.features-section')"><i class="bx bx-grid-alt"></i> Fonctionnalités</a>
+          <a (click)="scrollTo('.how-section')"><i class="bx bx-compass"></i> Comment ça marche</a>
+          <a (click)="scrollTo('.roles-section')"><i class="bx bx-user-circle"></i> Rôles</a>
+        </div>
+        <div class="footer-col">
+          <h4>Accès</h4>
+          <a routerLink="/auth/login"><i class="bx bx-log-in"></i> Se connecter</a>
+          <a routerLink="/auth/register"><i class="bx bx-user-plus"></i> Créer un compte</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 mediumExpo. Tous droits réservés.</p>
+    </div>
+  </div>
+</footer>

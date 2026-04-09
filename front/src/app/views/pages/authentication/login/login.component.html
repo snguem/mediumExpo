@@ -1,0 +1,81 @@
+<div class="auth-card">
+  <div class="auth-card__header">
+    <h1 class="auth-card__title">Connexion</h1>
+    <p class="auth-card__subtitle">Connectez-vous pour accéder à votre espace</p>
+  </div>
+
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form" novalidate>
+    <div class="field" [class.field--error]="isFieldInvalid('email')">
+      <label for="email" class="field__label">Adresse e-mail</label>
+      <div class="field__input-box">
+        <span class="field__icon">
+          <i class="bx bx-envelope"></i>
+        </span>
+        <input
+          id="email"
+          type="email"
+          class="field__input"
+          formControlName="email"
+          placeholder="votre@email.com"
+          autocomplete="email"
+        />
+      </div>
+      <span class="field__error" *ngIf="isFieldInvalid('email')">
+        {{ getErrorMessage('email') }}
+      </span>
+    </div>
+
+    <div class="field" [class.field--error]="isFieldInvalid('password')">
+      <label for="password" class="field__label">Mot de passe</label>
+      <div class="field__input-box">
+        <span class="field__icon">
+          <i class="bx bx-lock-alt"></i>
+        </span>
+        <input
+          id="password"
+          [type]="showPassword ? 'text' : 'password'"
+          class="field__input"
+          formControlName="password"
+          placeholder="Mot de passe"
+          autocomplete="current-password"
+        />
+        <button
+          type="button"
+          class="field__eye"
+          (click)="togglePasswordVisibility()"
+          tabindex="-1"
+        >
+          <i [class]="showPassword ? 'bx bx-hide' : 'bx bx-show'"></i>
+        </button>
+      </div>
+      <span class="field__error" *ngIf="isFieldInvalid('password')">
+        {{ getErrorMessage('password') }}
+      </span>
+    </div>
+
+    <div class="auth-form__meta">
+      <span><i class="bx bx-shield-quarter"></i> Session sécurisée</span>
+      <a routerLink="/auth/register">Créer un compte</a>
+    </div>
+
+    <button
+      type="submit"
+      class="auth-btn"
+      [disabled]="loginForm.invalid || isLoading"
+    >
+      <span *ngIf="!isLoading">
+        Se connecter
+        <i class="bx bx-right-arrow-alt"></i>
+      </span>
+      <span *ngIf="isLoading" class="auth-btn__loading">
+        <i class="bx bx-loader-alt bx-spin"></i>
+        Connexion en cours...
+      </span>
+    </button>
+  </form>
+
+  <div class="auth-card__footer">
+    <span>Pas encore de compte ?</span>
+    <a routerLink="/auth/register" class="auth-link">Créer un compte</a>
+  </div>
+</div>

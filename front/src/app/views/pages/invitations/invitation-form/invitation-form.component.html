@@ -1,0 +1,146 @@
+<div class="inv-form">
+  <!-- Header -->
+  <div class="inv-form__header">
+    <div class="inv-form__header-left">
+      <div class="inv-icon" [class]="'inv-icon--' + roleColor">
+        <i [class]="roleIcon"></i>
+      </div>
+      <div>
+        <h2 class="inv-form__title">Inviter des {{ roleLabel }}s</h2>
+        <p class="inv-form__subtitle">
+          Ajoutez les adresses email et sélectionnez les classes assignées
+        </p>
+      </div>
+    </div>
+    <button class="inv-close" type="button" (click)="cancel()">
+      <i class="bx bx-x"></i>
+    </button>
+  </div>
+
+  <div class="inv-form__body">
+    <!-- STEP 1 : Emails -->
+    <div class="inv-section">
+      <div class="inv-section__header">
+        <span class="inv-step">1</span>
+        <h3 class="inv-section__title">Adresses email</h3>
+        <span class="inv-section__hint">Un {{ roleLabel.toLowerCase() }} par ligne</span>
+      </div>
+
+      <div class="email-list">
+        <div class="email-row" *ngFor="let email of emails; let i = index; trackBy: trackByIndex">
+          <div class="email-input-wrap" [class.has-error]="emailErrors[i]">
+            <i class="bx bx-envelope email-icon"></i>
+            <input
+              type="email"
+              class="email-input"
+              placeholder="exemple@domaine.com"
+              [(ngModel)]="emails[i]"
+              (blur)="validateEmail(i)"
+              autocomplete="off"
+            />
+          </div>
+          <button
+            class="email-remove"
+            type="button"
+            (click)="removeEmail(i)"
+            [disabled]="emails.length === 1"
+            title="Supprimer"
+          >
+            <i class="bx bx-minus"></i>
+          </button>
+        </div>
+
+        <!-- Validation messages -->
+        <div *ngFor="let err of emailErrors; let i = index">
+          <span class="email-error" *ngIf="err">{{ err }}</span>
+        </div>
+      </div>
+
+      <button class="btn-add-email" type="button" (click)="addEmail()">
+        <i class="bx bx-plus"></i>
+        Ajouter un email
+      </button>
+    </div>
+
+    <div class="inv-divider"></div>
+
+    <!-- STEP 2 : Classes -->
+    <div class="inv-section">
+      <div class="inv-section__header">
+        <span class="inv-step">2</span>
+        <h3 class="inv-section__title">Classes assignées</h3>
+        <span class="inv-section__hint inv-section__hint--count" *ngIf="selectedClasseIds.size > 0">
+          {{ selectedClasseIds.size }} sélectionnée(s)
+        </span>
+      </div>
+
+      <div class="classes-loading" *ngIf="classesLoading">
+        <i class="bx bx-loader-alt bx-spin"></i>
+        <span>Chargement des classes...</span>
+      </div>
+
+      <div class="classes-empty" *ngIf="!classesLoading && classes.length === 0">
+        <i class="bx bx-book"></i>
+        <span>Aucune classe disponible dans cette organisation</span>
+      </div>
+
+      <div class="classes-grid" *ngIf="!classesLoading && classes.length > 0">
+        <button
+          type="button"
+          class="classe-chip"
+          *ngFor="let c of classes"
+          [class.selected]="isClassSelected(c.id)"
+          (click)="toggleClasse(c.id)"
+        >
+          <i class="bx" [class.bx-check-square]="isClassSelected(c.id)" [class.bx-square]="!isClassSelected(c.id)"></i>
+          <span class="classe-chip__name">{{ c.name }}</span>
+          <code class="classe-chip__code">{{ c.code }}</code>
+        </button>
+      </div>
+    </div>
+
+    <div class="inv-divider"></div>
+
+    <!-- STEP 3 : Message (optional) -->
+    <div class="inv-section">
+      <div class="inv-section__header">
+        <span class="inv-step inv-step--optional">3</span>
+        <h3 class="inv-section__title">Message personnalisé</h3>
+        <span class="inv-section__hint">Optionnel</span>
+      </div>
+      <textarea
+        class="inv-textarea"
+        rows="3"
+        placeholder="Ex: Bienvenue dans notre équipe pédagogique..."
+        [(ngModel)]="message"
+      ></textarea>
+    </div>
+
+    <!-- Summary -->
+    <div class="inv-summary" *ngIf="isFormValid">
+      <i class="bx bx-info-circle"></i>
+      <span>
+        <strong>{{ validEmailsCount }}</strong> invitation(s) seront créées,
+        chacune associée à <strong>{{ selectedClasseIds.size }}</strong> classe(s).
+      </span>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="inv-form__footer">
+    <button type="button" class="btn btn--secondary" (click)="cancel()" [disabled]="isLoading">
+      Annuler
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [class]="'btn--primary btn--' + roleColor"
+      (click)="submit()"
+      [disabled]="isLoading || !isFormValid"
+    >
+      <i class="bx bx-loader-alt bx-spin" *ngIf="isLoading"></i>
+      <i class="bx bx-send" *ngIf="!isLoading"></i>
+      {{ isLoading ? 'Envoi...' : 'Envoyer les invitations' }}
+    </button>
+  </div>
+</div>

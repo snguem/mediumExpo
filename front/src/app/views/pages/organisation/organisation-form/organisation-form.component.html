@@ -1,0 +1,35 @@
+<form [formGroup]="organisationForm" (ngSubmit)="submit()" class="org-form">
+  <div class="form-group">
+    <label class="form-label">Nom de l'organisation *</label>
+    <input
+      type="text"
+      class="form-input"
+      formControlName="name"
+      placeholder="Ex: ISM Dakar"
+      [class.error]="organisationForm.get('name')?.invalid && organisationForm.get('name')?.touched"
+    />
+    <small class="form-error" *ngIf="organisationForm.get('name')?.invalid && organisationForm.get('name')?.touched">
+      Le nom est obligatoire et doit contenir au moins 3 caractères
+    </small>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label">Description</label>
+    <textarea
+      class="form-input"
+      formControlName="description"
+      placeholder="Description de votre organisation..."
+      rows="4"
+    ></textarea>
+  </div>
+
+  <div class="form-actions">
+    <button type="button" class="form-btn form-btn--secondary" (click)="cancel()" [disabled]="isLoading">
+      Annuler
+    </button>
+    <button type="submit" class="form-btn form-btn--primary" [disabled]="isLoading || organisationForm.invalid">
+      <span *ngIf="!isLoading">Créer l'organisation</span>
+      <span *ngIf="isLoading">Création en cours...</span>
+    </button>
+  </div>
+</form>
